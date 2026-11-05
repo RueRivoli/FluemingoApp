@@ -5,15 +5,18 @@
  * - One line per cue, in order; empty state and no hint without cues
  * - Active line follows currentTime (none before the first cue)
  * - Clicking a line emits "seek" with its start time
- * - Translation switch: only when a cue has a translation; turning it off
+ * - Icon-only "Show Translation" switch (label kept for screen readers and as
+ *   tooltip), on the mode switch row: only when a cue has a translation;
+ *   turning it off
  *   hides the translation lines
  * - The list scrolls to the active line
  * - Words: clicking one opens the pop-up on it, emits "wordOpen" and
  *   highlights it until the pop-up closes
  * - Modes: Contextual (default) makes the units clickable, Words every single
  *   word, Standard none; switching closes the open pop-up; the hint follows
- * - Without units in the transcript: no Contextual mode, Words selected first;
- *   back to Contextual when units arrive (another video)
+ * - Contextual mode not offered (no units, or hidden for the video): no
+ *   Contextual mode, Words selected first; back to Contextual when the next
+ *   video offers it
  */
 import { flushPromises, mount } from "@vue/test-utils";
 import { defineComponent } from "vue";
@@ -58,7 +61,7 @@ const WordPopoverStub = defineComponent({
 /** Mounts the panel with three cues at 0s; override per test. */
 function factory(props: Record<string, unknown> = {}) {
   return mount(VideoSubtitlesPanel, {
-    props: { cues: CUES, currentTime: 0, hasUnits: true, ...props },
+    props: { cues: CUES, currentTime: 0, showContextualMode: true, ...props },
     // A light switch stub: PrimeVue's real one needs the PrimeVue plugin.
     global: {
       stubs: {
@@ -145,6 +148,23 @@ describe("VideoSubtitlesPanel", () => {
 
       expect(wrapper.find(sel("video-subtitles-translation-toggle")).exists()).toBe(true);
       expect(wrapper.findAll(sel("video-subtitle-cue-translation"))).toHaveLength(2);
+    });
+
+    it("shows the language icon, with \"Show Translation\" as tooltip and label", () => {
+      const toggle = factory().get(sel("video-subtitles-translation-toggle"));
+
+      expect(toggle.get(sel("video-subtitles-translation-icon")).classes()).toContain("fa-language");
+      expect(toggle.attributes("title")).toBe("Show Translation");
+      expect(toggle.get('label[for="video-subtitles-translation"]').text()).toBe("Show Translation");
+    });
+
+    it("sits on the same row as the mode switch", () => {
+      const wrapper = factory();
+
+      const toggle = wrapper.get(sel("video-subtitles-translation-toggle"));
+      const modes = wrapper.get(sel("video-subtitle-mode-switch"));
+
+      expect(toggle.element.parentElement).toBe(modes.element.parentElement);
     });
 
     it("hides the translations when the switch is turned off", async () => {
@@ -248,25 +268,25 @@ describe("VideoSubtitlesPanel", () => {
     });
   });
 
-  describe("transcript without units", () => {
+  describe("contextual mode not offered", () => {
     const modeLabels = (wrapper: ReturnType<typeof factory>) =>
       wrapper.get(sel("video-subtitle-mode-switch")).findAll("button").map((button) => button.text());
 
     it("does not offer the contextual mode", () => {
-      expect(modeLabels(factory({ hasUnits: false }))).toEqual(["Words", "Standard"]);
+      expect(modeLabels(factory({ showContextualMode: false }))).toEqual(["Words", "Standard"]);
     });
 
     it("starts in words mode", () => {
-      const wrapper = factory({ hasUnits: false });
+      const wrapper = factory({ showContextualMode: false });
 
       expect(wrapper.get(sel("video-subtitle-mode-words")).attributes("aria-pressed")).toBe("true");
       expect(wrapper.findAll(sel("video-subtitle-cue-word"))).toHaveLength(8);
     });
 
-    it("switches to the contextual mode when the next video has units", async () => {
-      const wrapper = factory({ hasUnits: false });
+    it("switches to the contextual mode when the next video offers it", async () => {
+      const wrapper = factory({ showContextualMode: false });
 
-      await wrapper.setProps({ hasUnits: true });
+      await wrapper.setProps({ showContextualMode: true });
 
       expect(wrapper.get(sel("video-subtitle-mode-contextual")).attributes("aria-pressed")).toBe("true");
     });

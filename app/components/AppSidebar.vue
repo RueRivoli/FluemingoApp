@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * AppSidebar — navigation of the app: user badge, Browse menu and log out.
+ * AppSidebar — navigation of the app: user badge, Home link, Browse menu and
+ * log out.
  * A toggle reduces it to an icon rail (avatar, menu icons, log-out icon).
  *
  * @example
@@ -38,8 +39,14 @@ function toggleCollapsed() {
   isCollapsed.value = !isCollapsed.value;
 }
 
-// Static menu: "Browse" is a fixed group header, not a collapsible panel.
+// Static menu: Home on its own, then "Browse", a fixed group header (not a
+// collapsible panel).
 const items = [
+  {
+    label: "Home",
+    icon: "fa-regular fa-user",
+    route: "/app/home",
+  },
   {
     label: "Browse",
     items: [

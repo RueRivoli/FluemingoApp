@@ -11,6 +11,7 @@
  *   :saved-ids="savedIds"
  *   :playing-id="playingWordId"
  *   :max-columns="2"
+ *   is-masonry
  *   @play-audio="play"
  *   @toggle-saved="(word, saved) => …"
  * />
@@ -30,6 +31,8 @@ interface Props {
   playingId?: number | null;
   /** Upper bound on the grid columns (fewer on narrow screens); no bound when null */
   maxColumns?: number | null;
+  /** Cards stacked in columns, each with its own height and the same gap below (reading order goes down each column) */
+  isMasonry?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -38,6 +41,7 @@ const props = withDefaults(defineProps<Props>(), {
   savedIds: () => [],
   playingId: null,
   maxColumns: null,
+  isMasonry: false,
 });
 
 const emit = defineEmits<{
@@ -96,7 +100,13 @@ const emptyMessage = computed(
     <div role="tabpanel" data-testid="vocabulary-list-panel">
       <div
         v-if="words.length > 0"
-        :class="['vocabulary-list__grid', { 'vocabulary-list__grid--bounded': maxColumns }]"
+        :class="[
+          'vocabulary-list__grid',
+          {
+            'vocabulary-list__grid--bounded': maxColumns,
+            'vocabulary-list__grid--masonry': isMasonry,
+          },
+        ]"
         :style="gridStyle"
         data-testid="vocabulary-list-grid"
       >
@@ -108,7 +118,9 @@ const emptyMessage = computed(
           :translation="word.translation"
           :has-audio="Boolean(word.audioUrl)"
           :is-playing="word.id === playingId"
+          :is-added-by-user="word.isAddedByUser"
           :saved="word.status !== null"
+          :status="word.status"
           @play-audio="emit('playAudio', word)"
           @update:saved="(saved) => emit('toggleSaved', word, saved)"
         />
@@ -184,6 +196,21 @@ const emptyMessage = computed(
       1fr
     )
   );
+}
+
+/* Columns instead of rows: each card keeps its own height and the vertical gap
+   between two cards is always the same. Columns are at least 280px wide, at
+   most maxColumns of them (read through the same CSS variable). */
+.vocabulary-list__grid--masonry {
+  display: block;
+  column-width: 280px;
+  column-count: var(--vocabulary-list-max-columns, auto);
+  column-gap: var(--vocabulary-list-column-gap);
+}
+
+.vocabulary-list__grid--masonry > * {
+  margin-bottom: 12px;
+  break-inside: avoid;
 }
 
 .vocabulary-list__empty {

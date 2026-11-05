@@ -1583,6 +1583,7 @@ export type Database = {
           level: string | null
           published_at: string | null
           region_restriction: string[] | null
+          show_contextual_mode: boolean
           speech_rate: string | null
           status: string
           theme_1: string | null
@@ -1618,6 +1619,7 @@ export type Database = {
           level?: string | null
           published_at?: string | null
           region_restriction?: string[] | null
+          show_contextual_mode?: boolean
           speech_rate?: string | null
           status?: string
           theme_1?: string | null
@@ -1653,6 +1655,7 @@ export type Database = {
           level?: string | null
           published_at?: string | null
           region_restriction?: string[] | null
+          show_contextual_mode?: boolean
           speech_rate?: string | null
           status?: string
           theme_1?: string | null

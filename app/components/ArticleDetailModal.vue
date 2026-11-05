@@ -271,7 +271,8 @@ onBeforeUnmount(() => document.removeEventListener("keydown", handleKeydown));
   max-height: min(820px, 100%);
   overflow: hidden;
   border-radius: 20px;
-  background-color: var(--color-bg);
+  /* Same grey as the app pages: the white cards inside stand out on it. */
+  background-color: var(--color-background);
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
 }
 
@@ -287,7 +288,8 @@ onBeforeUnmount(() => document.removeEventListener("keydown", handleKeydown));
   height: 40px;
   border: none;
   border-radius: 50%;
-  background-color: #f0f0f0;
+  /* White: the former #f0f0f0 would vanish on the grey dialog. */
+  background-color: var(--color-bg);
   color: var(--color-text-primary);
   font-size: 18px;
   cursor: pointer;

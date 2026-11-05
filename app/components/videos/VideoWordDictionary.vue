@@ -132,7 +132,12 @@ const isVisible = computed(
   line-height: 20px;
 }
 
+/* Same background as the type chip of VideoWordDefinition. */
 .video-word-dictionary__pos {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background-color: var(--color-word-surface);
   color: var(--color-text-light);
   font-size: 13px;
   font-style: italic;

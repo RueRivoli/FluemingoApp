@@ -4,7 +4,8 @@
  * subtitles (Figma WordDefinitionPopover): the word with its base form,
  * slow / normal pronunciation buttons, grammar chips, the translation in the
  * user's language and the note. The default slot goes at the bottom (e.g.
- * the dictionary translations).
+ * the dictionary translations). In contextual mode the translation sits
+ * right under the word, followed by the chips, the base form and the note.
  *
  * @example
  * <VideoWordDefinition :word="definition" can-listen @listen="(slow) => speak(definition.text, slow)" />
@@ -18,10 +19,13 @@ interface Props {
   word: WordDefinition;
   /** Shows the pronunciation buttons (the browser can read aloud) */
   canListen?: boolean;
+  /** Contextual mode: translation first, then chips and the base form */
+  contextual?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   canListen: false,
+  contextual: false,
 });
 
 const emit = defineEmits<{
@@ -44,20 +48,78 @@ const baseForm = computed(() => {
 });
 
 const chips = computed(() =>
-  [
-    grammarLabel(props.word.type),
-    props.word.isProperName ? PROPER_NOUN_LABEL : null,
-  ].filter((chip): chip is string => chip !== null),
+  [grammarLabel(props.word.type), props.word.isProperName ? PROPER_NOUN_LABEL : null].filter(
+    (chip): chip is string => chip !== null,
+  ),
 );
 </script>
 
 <template>
   <article class="video-word-definition" data-testid="video-word-definition">
-    <header class="video-word-definition__header">
-      <div class="video-word-definition__word-block">
-        <h3 class="video-word-definition__word" data-testid="video-word-definition-word">
-          {{ word.text }}
-        </h3>
+    <!-- Tighter gaps inside: in contextual mode the translation, the chips and
+         the base form read as one block under the word. -->
+    <div class="video-word-definition__lead">
+      <header class="video-word-definition__header">
+        <div class="video-word-definition__word-block">
+          <h3 class="video-word-definition__word" data-testid="video-word-definition-word">
+            {{ word.text }}
+          </h3>
+          <p
+            v-if="contextual && word.translation"
+            class="video-word-definition__translation"
+            data-testid="video-word-definition-translation"
+          >
+            {{ word.translation }}
+          </p>
+          <p
+            v-if="baseForm && !contextual"
+            class="video-word-definition__basis"
+            data-testid="video-word-definition-basis"
+          >
+            <span
+              :class="['video-word-definition__basis-icon', BASIS_ICON]"
+              aria-hidden="true"
+              data-testid="video-word-definition-basis-icon"
+            />
+            {{ baseForm }}
+          </p>
+        </div>
+        <div v-if="canListen" class="video-word-definition__listen">
+          <button
+            type="button"
+            class="video-word-definition__listen-button"
+            :aria-label="`Listen to “${word.text}” slowly`"
+            data-testid="video-word-definition-listen-slow"
+            @click="emit('listen', true)"
+          >
+            <NuxtImg :src="ICONS.slow" alt="" width="20" height="20" />
+          </button>
+          <button
+            type="button"
+            class="video-word-definition__listen-button video-word-definition__listen-button--primary"
+            :aria-label="`Listen to “${word.text}”`"
+            data-testid="video-word-definition-listen"
+            @click="emit('listen', false)"
+          >
+            <NuxtImg :src="ICONS.listen" alt="" width="20" height="20" />
+          </button>
+        </div>
+      </header>
+
+      <template v-if="contextual">
+        <ul
+          v-if="chips.length"
+          class="video-word-definition__chips video-word-definition__chips--italic"
+        >
+          <li
+            v-for="chip in chips"
+            :key="chip"
+            class="video-word-definition__chip"
+            data-testid="video-word-definition-chip"
+          >
+            {{ chip }}
+          </li>
+        </ul>
         <p
           v-if="baseForm"
           class="video-word-definition__basis"
@@ -70,48 +132,10 @@ const chips = computed(() =>
           />
           {{ baseForm }}
         </p>
-      </div>
-      <div v-if="canListen" class="video-word-definition__listen">
-        <button
-          type="button"
-          class="video-word-definition__listen-button"
-          :aria-label="`Listen to “${word.text}” slowly`"
-          data-testid="video-word-definition-listen-slow"
-          @click="emit('listen', true)"
-        >
-          <NuxtImg :src="ICONS.slow" alt="" width="20" height="20" />
-        </button>
-        <button
-          type="button"
-          class="video-word-definition__listen-button video-word-definition__listen-button--primary"
-          :aria-label="`Listen to “${word.text}”`"
-          data-testid="video-word-definition-listen"
-          @click="emit('listen', false)"
-        >
-          <NuxtImg :src="ICONS.listen" alt="" width="20" height="20" />
-        </button>
-      </div>
-    </header>
+      </template>
+    </div>
 
-    <ul v-if="chips.length" class="video-word-definition__chips">
-      <li
-        v-for="chip in chips"
-        :key="chip"
-        class="video-word-definition__chip"
-        data-testid="video-word-definition-chip"
-      >
-        {{ chip }}
-      </li>
-    </ul>
-
-    <div v-if="word.translation || word.note" class="video-word-definition__meaning">
-      <p
-        v-if="word.translation"
-        class="video-word-definition__translation"
-        data-testid="video-word-definition-translation"
-      >
-        {{ word.translation }}
-      </p>
+    <template v-if="contextual">
       <p
         v-if="word.note"
         class="video-word-definition__note"
@@ -119,7 +143,37 @@ const chips = computed(() =>
       >
         {{ word.note }}
       </p>
-    </div>
+    </template>
+
+    <template v-else>
+      <ul v-if="chips.length" class="video-word-definition__chips">
+        <li
+          v-for="chip in chips"
+          :key="chip"
+          class="video-word-definition__chip"
+          data-testid="video-word-definition-chip"
+        >
+          {{ chip }}
+        </li>
+      </ul>
+
+      <div v-if="word.translation || word.note" class="video-word-definition__meaning">
+        <p
+          v-if="word.translation"
+          class="video-word-definition__translation"
+          data-testid="video-word-definition-translation"
+        >
+          {{ word.translation }}
+        </p>
+        <p
+          v-if="word.note"
+          class="video-word-definition__note"
+          data-testid="video-word-definition-note"
+        >
+          {{ word.note }}
+        </p>
+      </div>
+    </template>
 
     <slot />
   </article>
@@ -132,6 +186,12 @@ const chips = computed(() =>
   gap: 14px;
   width: 320px;
   max-width: calc(100vw - 48px);
+}
+
+.video-word-definition__lead {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .video-word-definition__header {
@@ -218,6 +278,10 @@ const chips = computed(() =>
   font-size: 12px;
   font-weight: 500;
   line-height: 15px;
+}
+
+.video-word-definition__chips--italic {
+  font-style: italic;
 }
 
 .video-word-definition__meaning {

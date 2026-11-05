@@ -10,7 +10,7 @@
  *   buttons hidden when the browser cannot read aloud
  * - Dictionary: looks the opened word up and shows its other translations;
  *   without it, no lookup, no dictionary list and no retranslate link
- * - Actions: retranslate forces a new lookup; add to flashcards and report an
+ * - Actions: retranslate forces a new lookup; add to vocabulary and report an
  *   error emit the word; the report is reset for the next word
  */
 import { flushPromises, mount } from "@vue/test-utils";
@@ -208,7 +208,7 @@ describe("VideoWordPopover", () => {
     });
 
     it.each([
-      ["video-word-actions-add", "addToFlashcards"],
+      ["video-word-actions-add", "addToVocabulary"],
       ["video-word-actions-report", "reportError"],
     ])("%s emits %s with the word", async (testId, event) => {
       const wrapper = await openWord();

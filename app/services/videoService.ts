@@ -133,6 +133,6 @@ export async function getVideo(id: number): Promise<VideoDetail | null> {
   return {
     ...toVideoInfo(data),
     subtitles: buildSubtitleCues(data.content, nativeLanguage),
-    hasUnits: hasTranscriptUnits(data.content),
+    showContextualMode: data.show_contextual_mode && hasTranscriptUnits(data.content),
   };
 }

@@ -7,8 +7,10 @@
  * - Empty message per tab
  * - Saved state of each card from savedIds
  * - Playing state of the card matching playingId
+ * - User icon on the words the user added
  * - "playAudio" and "toggleSaved" re-emitted with the word
  * - maxColumns: bounds the grid columns only when given
+ * - isMasonry: cards stacked in columns only when turned on
  */
 import { mount } from "@vue/test-utils";
 import { vocabularyItem } from "../../../tests/fixtures/vocabulary";
@@ -80,6 +82,15 @@ describe("VocabularyList", () => {
       );
     });
 
+    it("shows the user icon on the words the user added only", async () => {
+      const wrapper = factory();
+      expect(wrapper.find(sel("vocabulary-card-added-by-user")).exists()).toBe(false);
+
+      await wrapper.get(sel("vocabulary-list-tab-personal")).trigger("click");
+
+      expect(wrapper.findAll(sel("vocabulary-card-added-by-user"))).toHaveLength(1);
+    });
+
     it("marks the words of savedIds as saved", () => {
       const wrapper = factory({ savedIds: [2] });
 
@@ -101,6 +112,20 @@ describe("VocabularyList", () => {
 
       expect(grid.classes()).not.toContain("vocabulary-list__grid--bounded");
       expect(grid.attributes("style")).toBeUndefined();
+    });
+  });
+
+  describe("masonry", () => {
+    it("lays the cards out in rows by default", () => {
+      const grid = factory().get(sel("vocabulary-list-grid"));
+
+      expect(grid.classes()).not.toContain("vocabulary-list__grid--masonry");
+    });
+
+    it("stacks the cards in columns when isMasonry is on", () => {
+      const grid = factory({ isMasonry: true }).get(sel("vocabulary-list-grid"));
+
+      expect(grid.classes()).toContain("vocabulary-list__grid--masonry");
     });
   });
 

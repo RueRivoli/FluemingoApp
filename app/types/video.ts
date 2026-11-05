@@ -91,8 +91,11 @@ export interface WordDefinition {
 export interface VideoDetail extends VideoInfo {
   /** Sentences of the transcript, in order; empty until the video is transcribed */
   subtitles: SubtitleCue[];
-  /** The transcript is cut into units (paragraphs > sentences > units): the contextual mode is offered */
-  hasUnits: boolean;
+  /**
+   * The contextual mode is offered: the transcript is cut into units
+   * (paragraphs > sentences > units) and the row's show_contextual_mode is on
+   */
+  showContextualMode: boolean;
 }
 
 /** The videos of one category, as shown in one section of the Videos page. */

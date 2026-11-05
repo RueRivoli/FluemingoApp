@@ -31,3 +31,26 @@ export function toTargetLanguage(value: string | null): TargetLanguage | null {
   const lower = value?.toLowerCase();
   return TARGET_LANGUAGES.find((language) => language === lower) ?? null;
 }
+
+/** English names of the languages, as the generate-sentence Edge Function expects them. */
+export const LANGUAGE_NAMES = {
+  fr: "French",
+  en: "English",
+  es: "Spanish",
+  de: "German",
+  it: "Italian",
+  pt: "Portuguese",
+  nl: "Dutch",
+  ja: "Japanese",
+} as const;
+
+/**
+ * English name of a language code, e.g. "de" → "German". Case-insensitive.
+ * @returns The name, or null when the code is empty or unknown
+ */
+export function languageName(code: string | null): string | null {
+  const lower = code?.toLowerCase() ?? "";
+  return Object.hasOwn(LANGUAGE_NAMES, lower)
+    ? LANGUAGE_NAMES[lower as keyof typeof LANGUAGE_NAMES]
+    : null;
+}

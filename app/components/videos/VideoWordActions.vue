@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * VideoWordActions — actions at the bottom of the word pop-up of the subtitles
- * (Figma WordDefinitionPopover): "Add to flashcards", then the "Retranslate"
+ * (Figma WordDefinitionPopover): "Add to vocabulary", then the "Retranslate"
  * and "Report an error" links. It only emits: the parent decides what each does.
  *
  * @example
@@ -23,8 +23,8 @@ withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-  /** "Add to flashcards" was clicked */
-  addToFlashcards: [];
+  /** "Add to vocabulary" was clicked */
+  addToVocabulary: [];
   /** "Retranslate" was clicked */
   retranslate: [];
   /** "Report an error" was clicked */
@@ -44,10 +44,10 @@ const ICONS = {
       type="button"
       class="video-word-actions__add"
       data-testid="video-word-actions-add"
-      @click="emit('addToFlashcards')"
+      @click="emit('addToVocabulary')"
     >
       <NuxtImg :src="ICONS.add" alt="" width="20" height="20" />
-      Add to flashcards
+      Add to vocabulary
     </button>
 
     <div class="video-word-actions__links">

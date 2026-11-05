@@ -3,8 +3,9 @@
  *
  * Covers:
  * - toTargetLanguage: supported codes in any casing, null for empty or unknown values
+ * - languageName: English name of a code in any casing, null for empty or unknown codes
  */
-import { toTargetLanguage } from "./languages";
+import { languageName, toTargetLanguage } from "./languages";
 
 describe("toTargetLanguage", () => {
   it.each([
@@ -18,5 +19,19 @@ describe("toTargetLanguage", () => {
 
   it.each(["de", "", null])("returns null for %p", (input) => {
     expect(toTargetLanguage(input)).toBeNull();
+  });
+});
+
+describe("languageName", () => {
+  it.each([
+    ["fr", "French"],
+    ["DE", "German"],
+    ["ja", "Japanese"],
+  ])("names %s %s", (code, name) => {
+    expect(languageName(code)).toBe(name);
+  });
+
+  it.each([null, "", "xx", "toString"])("returns null for %p", (code) => {
+    expect(languageName(code)).toBeNull();
   });
 });

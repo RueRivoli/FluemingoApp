@@ -5,6 +5,8 @@
  * - isSupported reflects the browser API
  * - speak: reads the text in the given language and rate (1 by default),
  *   cancelling the previous reading first; ignores blank text
+ * - Voice: a local voice of the language rather than a network one (which
+ *   ignores the rate); the browser's choice when no voice matches
  * - Unsupported browsers: speak does nothing
  * - Stops reading when the component is unmounted
  */
@@ -16,10 +18,18 @@ import { useSpeechSynthesis, type UseSpeechSynthesisReturn } from "./useSpeechSy
 class FakeUtterance {
   lang = "";
   rate = 1;
+  voice: unknown = null;
   constructor(public text: string) {}
 }
 
-const synth = { speak: jest.fn(), cancel: jest.fn() };
+const GOOGLE_FR = { name: "Google français", lang: "fr-FR", localService: false };
+const THOMAS = { name: "Thomas", lang: "fr-FR", localService: true };
+
+const synth = {
+  speak: jest.fn(),
+  cancel: jest.fn(),
+  getVoices: jest.fn(() => [GOOGLE_FR, THOMAS]),
+};
 
 function installSpeechApi() {
   Object.assign(window, { speechSynthesis: synth, SpeechSynthesisUtterance: FakeUtterance });
@@ -76,6 +86,22 @@ describe("useSpeechSynthesis", () => {
     expect(synth.cancel.mock.invocationCallOrder[0]).toBeLessThan(
       synth.speak.mock.invocationCallOrder[0] ?? 0,
     );
+  });
+
+  it("reads with a local voice of the language, not a network one", () => {
+    const { api } = factory();
+
+    api.speak("les amis", { language: "fr-FR", rate: 0.6 });
+
+    expect((synth.speak.mock.calls[0] as [FakeUtterance])[0].voice).toBe(THOMAS);
+  });
+
+  it("lets the browser choose when no voice speaks the language", () => {
+    const { api } = factory();
+
+    api.speak("hola", { language: "es-ES" });
+
+    expect((synth.speak.mock.calls[0] as [FakeUtterance])[0].voice).toBeNull();
   });
 
   it("ignores blank text", () => {

@@ -2,7 +2,7 @@
  * @file Unit tests for VideoWordActions.
  *
  * Covers:
- * - Each action emits its event (add to flashcards, retranslate, report an error)
+ * - Each action emits its event (add to vocabulary, retranslate, report an error)
  * - Retranslate disabled and busy while retranslating
  * - Report link thanks the learner and is disabled once reported
  */
@@ -23,7 +23,7 @@ const sel = (id: string) => `[data-testid="${id}"]`;
 describe("VideoWordActions", () => {
   describe("events", () => {
     it.each([
-      ["video-word-actions-add", "addToFlashcards"],
+      ["video-word-actions-add", "addToVocabulary"],
       ["video-word-actions-retranslate", "retranslate"],
       ["video-word-actions-report", "reportError"],
     ])("%s emits %s", async (testId, event) => {

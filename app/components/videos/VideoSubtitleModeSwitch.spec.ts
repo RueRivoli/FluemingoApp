@@ -3,6 +3,7 @@
  *
  * Covers:
  * - Renders the three modes with their label, Contextual pressed by default
+ * - Words uses the spell-check icon
  * - Only the modes given in `modes` are shown
  * - The pressed option follows v-model
  * - Clicking an option updates v-model
@@ -35,6 +36,12 @@ describe("VideoSubtitleModeSwitch", () => {
         "Words",
         "Standard",
       ]);
+    });
+
+    it("shows the spell-check icon on Words", () => {
+      const icon = factory().get(`${sel("video-subtitle-mode-words")} span`);
+
+      expect(icon.classes()).toContain("fa-spell-check");
     });
 
     it("presses Contextual by default", () => {

@@ -10,6 +10,8 @@
  * - getArticleVocabulary: returns both lists, throws if one query fails
  * - getVideoVocabulary: same query filtered on the video (content_type 3),
  *   maps rows, throws on error
+ * - getVideoVocabularyLists: the video's words and the user's own words on it,
+ *   throws if one query fails
  */
 import { useSupabase } from "~/composables/useSupabase";
 import { languageTable } from "~/services/languageTables";
@@ -22,6 +24,7 @@ import {
   getMainArticleVocabulary,
   getPersonalArticleVocabulary,
   getVideoVocabulary,
+  getVideoVocabularyLists,
 } from "./vocabularyService";
 
 jest.mock("~/composables/useSupabase");
@@ -47,8 +50,7 @@ function mockQuery(results: Record<string, QueryResult>) {
       eq: jest.fn(() => builder),
       is: jest.fn(() => builder),
       order: jest.fn(() => builder),
-      then: (resolve: (value: QueryResult) => unknown) =>
-        Promise.resolve(result).then(resolve),
+      then: (resolve: (value: QueryResult) => unknown) => Promise.resolve(result).then(resolve),
     };
     return builder;
   }
@@ -105,12 +107,12 @@ function flashcardRow(overrides: Partial<Flashcard> = {}): Flashcard {
 }
 
 beforeEach(() => {
-  jest.mocked(languageTable).mockImplementation(
-    async (kind: LanguageTableKind) => `fr_${kind}` as never,
-  );
-  jest.mocked(useUserStore).mockReturnValue({ nativeLanguage: "en" } as unknown as ReturnType<
-    typeof useUserStore
-  >);
+  jest
+    .mocked(languageTable)
+    .mockImplementation(async (kind: LanguageTableKind) => `fr_${kind}` as never);
+  jest
+    .mocked(useUserStore)
+    .mockReturnValue({ nativeLanguage: "en" } as unknown as ReturnType<typeof useUserStore>);
 });
 
 describe("vocabularyService", () => {
@@ -159,9 +161,9 @@ describe("vocabularyService", () => {
     });
 
     it("has no translation when the native language is unknown", async () => {
-      jest.mocked(useUserStore).mockReturnValue({ nativeLanguage: null } as unknown as ReturnType<
-        typeof useUserStore
-      >);
+      jest
+        .mocked(useUserStore)
+        .mockReturnValue({ nativeLanguage: null } as unknown as ReturnType<typeof useUserStore>);
       mockQuery({ fr_vocabulary: { data: [vocabularyRow()], error: null } });
 
       const [word] = await getMainArticleVocabulary(ARTICLE_ID);
@@ -272,6 +274,28 @@ describe("vocabularyService", () => {
       mockQuery({ fr_flashcards: { data: null, error: DB_ERROR } });
 
       await expect(getArticleVocabulary(ARTICLE_ID)).rejects.toBe(DB_ERROR);
+    });
+  });
+
+  describe("getVideoVocabularyLists", () => {
+    it("returns the video's words and the words the user added on it", async () => {
+      const { builders } = mockQuery({
+        fr_vocabulary: { data: [vocabularyRow()], error: null },
+        fr_flashcards: { data: [flashcardRow()], error: null },
+      });
+
+      const { mainVocabulary, personalVocabulary } = await getVideoVocabularyLists(5);
+
+      expect(mainVocabulary.map((word) => word.text)).toEqual(["utiliser"]);
+      expect(personalVocabulary.map((word) => word.text)).toEqual(["une crue"]);
+      expect(builders.fr_flashcards?.eq).toHaveBeenCalledWith("content_id", 5);
+      expect(builders.fr_flashcards?.is).toHaveBeenCalledWith("vocabulary_id", null);
+    });
+
+    it("throws when one of the queries fails", async () => {
+      mockQuery({ fr_flashcards: { data: null, error: DB_ERROR } });
+
+      await expect(getVideoVocabularyLists(5)).rejects.toBe(DB_ERROR);
     });
   });
 });

@@ -29,12 +29,16 @@ export interface VocabularyItem {
   isAddedByUser: boolean;
 }
 
+/** Both vocabulary lists of a content (Main / Personal tabs of VocabularyList). */
+export interface ContentVocabulary {
+  /** Words chosen for the content */
+  mainVocabulary: VocabularyItem[];
+  /** Words the user added while reading or watching it */
+  personalVocabulary: VocabularyItem[];
+}
+
 /** Row of a <language>_vocabulary table (fr_vocabulary, en_vocabulary…). */
-export type Vocabulary = Tables<
-  "fr_vocabulary" | "en_vocabulary" | "es_vocabulary"
->;
+export type Vocabulary = Tables<"fr_vocabulary" | "en_vocabulary" | "es_vocabulary">;
 
 /** Row of a <language>_flashcards table (fr_flashcards, en_flashcards…). */
-export type Flashcard = Tables<
-  "fr_flashcards" | "en_flashcards" | "es_flashcards"
->;
+export type Flashcard = Tables<"fr_flashcards" | "en_flashcards" | "es_flashcards">;

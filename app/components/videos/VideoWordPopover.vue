@@ -5,7 +5,7 @@
  * with a caret, closes it on outside click or Escape and traps the focus;
  * the content is VideoWordDefinition, whose buttons read the word aloud,
  * followed by the word's translations from the dictionary and the actions
- * (add to flashcards, retranslate, report an error). Without the dictionary
+ * (add to vocabulary, retranslate, report an error). Without the dictionary
  * (contextual mode) only the transcript's translation is shown.
  *
  * @example
@@ -38,8 +38,8 @@ const emit = defineEmits<{
   show: [];
   /** Fired when the pop-up closes */
   hide: [];
-  /** "Add to flashcards" was clicked for this word */
-  addToFlashcards: [word: WordDefinition];
+  /** "Add to vocabulary" was clicked for this word */
+  addToVocabulary: [word: WordDefinition];
   /** The learner reported a wrong definition or translation for this word */
   reportError: [word: WordDefinition];
 }>();
@@ -106,8 +106,8 @@ function retranslate() {
   if (word.value) void lookup(word.value, { force: true });
 }
 
-function addToFlashcards() {
-  if (word.value) emit("addToFlashcards", word.value);
+function addToVocabulary() {
+  if (word.value) emit("addToVocabulary", word.value);
 }
 
 function reportError() {
@@ -139,7 +139,13 @@ defineExpose({ open, close });
     @show="handleShow"
     @hide="handleHide"
   >
-    <VideoWordDefinition v-if="word" :word="word" :can-listen="canListen" @listen="listen">
+    <VideoWordDefinition
+      v-if="word"
+      :word="word"
+      :can-listen="canListen"
+      :contextual="!withDictionary"
+      @listen="listen"
+    >
       <VideoWordDictionary
         v-if="withDictionary"
         :translations="dictionary"
@@ -151,7 +157,7 @@ defineExpose({ open, close });
         :can-retranslate="withDictionary"
         :retranslating="isDictionaryLoading"
         :reported="isReported"
-        @add-to-flashcards="addToFlashcards"
+        @add-to-vocabulary="addToVocabulary"
         @retranslate="retranslate"
         @report-error="reportError"
       />

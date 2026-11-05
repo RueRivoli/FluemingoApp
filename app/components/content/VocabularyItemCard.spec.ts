@@ -7,6 +7,8 @@
  * - Audio button: shown only with hasAudio, emits "playAudio", labelled,
  *   highlighted and pressed while isPlaying
  * - Badge: labelled after the deck, with the deck's glyph
+ * - Deck color: the card carries its deck's class (border, audio and badge
+ *   icons); the audio icon is a decorative mask, not an image
  */
 import { mount } from "@vue/test-utils";
 import VocabularyItemCard from "./VocabularyItemCard.vue";
@@ -102,6 +104,26 @@ describe("VocabularyItemCard", () => {
 
       expect(wrapper.get(sel("vocabulary-item-card-badge")).attributes("aria-label")).toBe(label);
       expect(wrapper.get(sel("vocabulary-item-card-badge-icon")).classes()).toContain(icon);
+    });
+  });
+
+  describe("deck color", () => {
+    it.each(["saved", "training", "mastered", "difficult"])(
+      "takes the color of the %s deck",
+      (status) => {
+        expect(factory({ status }).get(sel("vocabulary-item-card")).classes()).toContain(
+          `vocabulary-item-card--${status}`,
+        );
+      },
+    );
+
+    it("draws the audio icon in the deck color, hidden from assistive technologies", () => {
+      const audio = factory({ hasAudio: true }).get(sel("vocabulary-item-card-audio"));
+
+      expect(audio.find("img").exists()).toBe(false);
+      expect(audio.get(sel("vocabulary-item-card-audio-icon")).attributes("aria-hidden")).toBe(
+        "true",
+      );
     });
   });
 });

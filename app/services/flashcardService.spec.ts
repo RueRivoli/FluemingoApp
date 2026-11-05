@@ -7,19 +7,30 @@
  * - getFlashcardsByStatus: rows of one status on the user's flashcards table,
  *   newest first, mapped to VocabularyItem, throws on error
  * - flashcardToVocabularyItem: renamed columns, fallbacks, user-added words
+ * - saveFlashcard: inserts a "saved" copy of the word for the signed-in user,
+ *   linked to its vocabulary row unless the user added it; returns the new id;
+ *   throws when signed out or on error
+ * - updateFlashcardExample / deleteFlashcard: target the flashcard by id,
+ *   throw on error
  */
 import { useSupabase } from "~/composables/useSupabase";
 import { languageTable } from "~/services/languageTables";
-import type { Flashcard } from "~/types/vocabulary";
+import { useUserStore } from "~/stores/user";
+import type { Flashcard, VocabularyItem } from "~/types/vocabulary";
 import {
+  deleteFlashcard,
   flashcardToVocabularyItem,
   getFlashcardCounts,
   getFlashcardsByStatus,
+  saveFlashcard,
+  updateFlashcardExample,
 } from "./flashcardService";
 
 jest.mock("~/composables/useSupabase");
 // The table choice is tested in languageTables.spec.ts; here it is a fixed answer.
 jest.mock("~/services/languageTables");
+// Only the signed-in user's id is read from the store.
+jest.mock("~/stores/user");
 
 const DB_ERROR = new Error("permission denied for table en_flashcards");
 
@@ -82,8 +93,50 @@ function flashcardRow(overrides: Partial<Flashcard> = {}): Flashcard {
   } as Flashcard;
 }
 
+/**
+ * Fakes the write chains `from().insert().select().single()`,
+ * `from().update().eq()` and `from().delete().eq()`, all resolving to `result`.
+ */
+function mockWrite(result: RowsResult) {
+  const resolve = () => Promise.resolve(result);
+  const builder = {
+    insert: jest.fn(() => builder),
+    update: jest.fn(() => builder),
+    delete: jest.fn(() => builder),
+    select: jest.fn(() => builder),
+    single: jest.fn(resolve),
+    eq: jest.fn(resolve),
+  };
+  const from = jest.fn(() => builder);
+  jest.mocked(useSupabase).mockReturnValue({ from } as unknown as ReturnType<typeof useSupabase>);
+  return { from, builder };
+}
+
+function signIn(userId: string | null) {
+  jest.mocked(useUserStore).mockReturnValue({
+    user: userId ? { id: userId } : null,
+  } as unknown as ReturnType<typeof useUserStore>);
+}
+
+/** A word of a video's vocabulary (vocabulary row 40). */
+const WORD: VocabularyItem = {
+  id: 40,
+  text: "un projet",
+  type: "nm",
+  translation: "a project",
+  audioUrl: "videos/fr/abc/vocabulary/un-projet.mp3",
+  exampleSentence: "C'est un beau projet.",
+  exampleTranslation: "It's a fine project.",
+  basis: "projet",
+  note: null,
+  properName: false,
+  status: null,
+  isAddedByUser: false,
+};
+
 beforeEach(() => {
   jest.mocked(languageTable).mockResolvedValue("en_flashcards");
+  signIn("user-1");
 });
 
 describe("flashcardService", () => {
@@ -212,6 +265,97 @@ describe("flashcardService", () => {
       expect(flashcardToVocabularyItem(flashcardRow({ vocabulary_id: null })).isAddedByUser).toBe(
         true,
       );
+    });
+  });
+
+  describe("saveFlashcard", () => {
+    it("inserts a saved copy of the word, linked to its vocabulary row", async () => {
+      const { from, builder } = mockWrite({ data: { id: 99 }, error: null });
+
+      await saveFlashcard(WORD, 7);
+
+      expect(from).toHaveBeenCalledWith("en_flashcards");
+      expect(builder.insert).toHaveBeenCalledWith({
+        user_id: "user-1",
+        content_id: 7,
+        vocabulary_id: 40,
+        status: "saved",
+        text: "un projet",
+        function: "nm",
+        text_translation: "a project",
+        basis: "projet",
+        proper_name: false,
+        example: "C'est un beau projet.",
+        example_translation: "It's a fine project.",
+        audio_url: "videos/fr/abc/vocabulary/un-projet.mp3",
+      });
+      expect(builder.select).toHaveBeenCalledWith("id");
+    });
+
+    it("does not link a word the user added to a vocabulary row", async () => {
+      const { builder } = mockWrite({ data: { id: 99 }, error: null });
+
+      await saveFlashcard({ ...WORD, isAddedByUser: true }, 7);
+
+      expect(builder.insert).toHaveBeenCalledWith(expect.objectContaining({ vocabulary_id: null }));
+    });
+
+    it("returns the id of the new flashcard", async () => {
+      mockWrite({ data: { id: 99 }, error: null });
+
+      await expect(saveFlashcard(WORD, 7)).resolves.toBe(99);
+    });
+
+    it("throws when nobody is signed in, without querying", async () => {
+      const { from } = mockWrite({ data: null, error: null });
+      signIn(null);
+
+      await expect(saveFlashcard(WORD, 7)).rejects.toThrow("Sign in");
+      expect(from).not.toHaveBeenCalled();
+    });
+
+    it("throws the Supabase error", async () => {
+      mockWrite({ data: null, error: DB_ERROR });
+
+      await expect(saveFlashcard(WORD, 7)).rejects.toBe(DB_ERROR);
+    });
+  });
+
+  describe("updateFlashcardExample", () => {
+    it("replaces the example and its translation on the flashcard", async () => {
+      const { builder } = mockWrite({ data: null, error: null });
+
+      await updateFlashcardExample(99, "J'ai un projet.", "I have a project.");
+
+      expect(builder.update).toHaveBeenCalledWith({
+        example: "J'ai un projet.",
+        example_translation: "I have a project.",
+      });
+      expect(builder.eq).toHaveBeenCalledWith("id", 99);
+    });
+
+    it("throws the Supabase error", async () => {
+      mockWrite({ data: null, error: DB_ERROR });
+
+      await expect(updateFlashcardExample(99, "x", null)).rejects.toBe(DB_ERROR);
+    });
+  });
+
+  describe("deleteFlashcard", () => {
+    it("deletes the flashcard by id", async () => {
+      const { from, builder } = mockWrite({ data: null, error: null });
+
+      await deleteFlashcard(99);
+
+      expect(from).toHaveBeenCalledWith("en_flashcards");
+      expect(builder.delete).toHaveBeenCalled();
+      expect(builder.eq).toHaveBeenCalledWith("id", 99);
+    });
+
+    it("throws the Supabase error", async () => {
+      mockWrite({ data: null, error: DB_ERROR });
+
+      await expect(deleteFlashcard(99)).rejects.toBe(DB_ERROR);
     });
   });
 });

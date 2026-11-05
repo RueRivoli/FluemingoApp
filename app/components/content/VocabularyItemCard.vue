@@ -3,7 +3,8 @@
  * VocabularyItemCard — one word of a flashcard deck (Figma
  * VocabularyItemCard): the word, its grammatical tag and pronunciation
  * button, the translation, the base form when it differs (↳ touriste), and a
- * badge showing the deck the word is in, in the deck's color.
+ * badge showing the deck the word is in. The border, the audio icon and the
+ * badge icon take the deck's color, as in VocabularyCard.
  *
  * @example
  * <VocabularyItemCard
@@ -50,7 +51,6 @@ const emit = defineEmits<{
 }>();
 
 const ICONS = {
-  audio: "/img/icons/vocabulary/audio-lines.svg",
   baseForm: "/img/icons/vocabulary/corner-down-right.svg",
 } as const;
 
@@ -73,13 +73,20 @@ const audioLabel = computed(() => `Listen to "${props.word}"`);
 </script>
 
 <template>
-  <article class="vocabulary-item-card" data-testid="vocabulary-item-card">
+  <article
+    :class="['vocabulary-item-card', `vocabulary-item-card--${status}`]"
+    data-testid="vocabulary-item-card"
+  >
     <div class="vocabulary-item-card__text">
       <div class="vocabulary-item-card__word-row">
         <span class="vocabulary-item-card__word" data-testid="vocabulary-item-card-word">
           {{ word }}
         </span>
-        <span v-if="type" class="vocabulary-item-card__type" data-testid="vocabulary-item-card-type">
+        <span
+          v-if="type"
+          class="vocabulary-item-card__type"
+          data-testid="vocabulary-item-card-type"
+        >
           {{ type }}
         </span>
         <button
@@ -94,7 +101,12 @@ const audioLabel = computed(() => `Listen to "${props.word}"`);
           data-testid="vocabulary-item-card-audio"
           @click="emit('playAudio')"
         >
-          <NuxtImg :src="ICONS.audio" alt="" width="14" height="14" />
+          <!-- A mask, not an <img>: the icon takes the deck's color. -->
+          <span
+            class="vocabulary-item-card__audio-icon"
+            aria-hidden="true"
+            data-testid="vocabulary-item-card-audio-icon"
+          />
         </button>
       </div>
       <p
@@ -126,12 +138,29 @@ const audioLabel = computed(() => `Listen to "${props.word}"`);
 </template>
 
 <style scoped>
+/* Deck colors, as in VocabularyCard: border, audio icon and badge icon. */
+.vocabulary-item-card--saved {
+  --vocabulary-item-card-accent: var(--color-primary);
+}
+
+.vocabulary-item-card--training {
+  --vocabulary-item-card-accent: var(--color-secondary);
+}
+
+.vocabulary-item-card--mastered {
+  --vocabulary-item-card-accent: var(--color-success);
+}
+
+.vocabulary-item-card--difficult {
+  --vocabulary-item-card-accent: var(--color-error);
+}
+
 .vocabulary-item-card {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 14px 12px 14px 18px;
-  border: 1px solid var(--color-word-border);
+  border: 1px solid var(--vocabulary-item-card-accent, var(--color-word-border));
   border-radius: 14px;
   background-color: var(--color-bg);
 }
@@ -173,14 +202,21 @@ const audioLabel = computed(() => `Listen to "${props.word}"`);
   width: 28px;
   height: 28px;
   padding: 0;
-  border: 1.5px solid var(--color-text-primary);
+  border: 1.5px solid var(--vocabulary-item-card-accent, var(--color-text-primary));
   border-radius: 50%;
   background: none;
+  color: var(--vocabulary-item-card-accent, var(--color-text-primary));
   cursor: pointer;
 }
 
+.vocabulary-item-card__audio-icon {
+  width: 14px;
+  height: 14px;
+  background-color: currentColor;
+  mask: url("/img/icons/vocabulary/audio-lines.svg") center / contain no-repeat;
+}
+
 .vocabulary-item-card__audio--playing {
-  border-color: var(--color-primary-dark);
   background-color: var(--color-word-accent);
 }
 
@@ -214,27 +250,23 @@ const audioLabel = computed(() => `Listen to "${props.word}"`);
   width: 40px;
   height: 40px;
   border-radius: 12px;
+  color: var(--vocabulary-item-card-accent);
   font-size: 18px;
 }
 
 .vocabulary-item-card__badge--saved {
   background-color: var(--color-primary-pastel);
-  color: var(--color-primary);
 }
 
 .vocabulary-item-card__badge--difficult {
   background-color: var(--color-danger-pastel);
-  color: var(--color-danger);
 }
 
-/* Icon darkened towards the text color: the bright yellow is unreadable on its pastel. */
 .vocabulary-item-card__badge--training {
   background-color: var(--color-secondary-pastel);
-  color: color-mix(in srgb, var(--color-secondary) 70%, var(--color-text-primary));
 }
 
 .vocabulary-item-card__badge--mastered {
   background-color: color-mix(in srgb, var(--color-success) 18%, var(--color-bg));
-  color: var(--color-success);
 }
 </style>

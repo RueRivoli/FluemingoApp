@@ -3,9 +3,13 @@
  *
  * Covers:
  * - Rendering of the word, optional grammar tag and translation
+ * - User icon: shown and labelled only for a word the user added
  * - Audio button: shown only with hasAudio, emits "playAudio", labelled, icon hidden,
  *   coloured with a solid icon while isPlaying
- * - Save bookmark: toggles v-model:saved, icon (bookmark-plus / filled bookmark) and aria state follow it
+ * - Save bookmark: toggles v-model:saved, icon (bookmark-plus / filled bookmark) and aria state
+ *   follow it
+ * - Deck color: the card takes its status' color class; a bookmarked word without a known
+ *   status takes the Saved one; no color when not saved
  */
 import { mount } from "@vue/test-utils";
 import VocabularyCard from "./VocabularyCard.vue";
@@ -40,6 +44,19 @@ describe("VocabularyCard", () => {
         expect(wrapper.find(sel(testId)).exists()).toBe(false);
       },
     );
+  });
+
+  describe("added by the user", () => {
+    it("shows a labelled user icon for a word the user added", () => {
+      const icon = factory({ isAddedByUser: true }).get(sel("vocabulary-card-added-by-user"));
+
+      expect(icon.classes()).toContain("fa-user");
+      expect(icon.attributes("aria-label")).toBe("Added by you");
+    });
+
+    it("has no user icon by default", () => {
+      expect(factory().find(sel("vocabulary-card-added-by-user")).exists()).toBe(false);
+    });
   });
 
   describe("audio", () => {
@@ -125,6 +142,30 @@ describe("VocabularyCard", () => {
       expect(wrapper.get(sel("vocabulary-card-save")).attributes("aria-label")).toBe(
         'Remove "être blessé" from flashcards',
       );
+    });
+  });
+
+  describe("deck color", () => {
+    const card = (props: Record<string, unknown>) => factory(props).get(sel("vocabulary-card"));
+
+    it.each(["saved", "training", "mastered", "difficult"])(
+      "takes the color of the %s deck",
+      (status) => {
+        expect(card({ saved: true, status }).classes()).toEqual(
+          expect.arrayContaining(["vocabulary-card--in-deck", `vocabulary-card--${status}`]),
+        );
+      },
+    );
+
+    it.each([
+      ["no status", null],
+      ["an unknown status", "archived"],
+    ])("takes the Saved color for a bookmarked word with %s", (_label, status) => {
+      expect(card({ saved: true, status }).classes()).toContain("vocabulary-card--saved");
+    });
+
+    it("has no deck color when the word is not saved", () => {
+      expect(card({}).classes()).not.toContain("vocabulary-card--in-deck");
     });
   });
 });

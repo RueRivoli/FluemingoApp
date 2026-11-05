@@ -3,6 +3,7 @@
  *
  * Covers:
  * - Expanded by default: user badge, link labels, "Log out" label
+ * - Home link first, with the user icon
  * - Toggle button: updates v-model:collapsed, label and aria-expanded follow the state
  * - Collapsed: avatar only, labels moved to aria-label/title, icon-only log out
  * - Active link marked from the current route
@@ -25,20 +26,22 @@ jest.mock("~/stores/user", () => ({ useUserStore: () => store }));
 
 interface MenuItem {
   label: string;
-  route: string;
-  icon: string;
+  route?: string;
+  icon?: string;
+  items?: MenuItem[];
 }
 
 // PrimeVue's Menu is registered globally by the Nuxt module: this stub renders
-// the #item slot for each entry, like the real menu does.
+// the #item slot for each entry, like the real menu does — a top-level item
+// itself, a group (header with items) its items.
 const MenuStub = defineComponent({
   props: { model: { type: Array, required: true } },
   setup(props, { slots }) {
     return () =>
       h(
         "div",
-        (props.model as { items: MenuItem[] }[])
-          .flatMap((group) => group.items)
+        (props.model as MenuItem[])
+          .flatMap((entry) => entry.items ?? [entry])
           .map((item) => slots.item?.({ item, props: { action: {} } })),
       );
   },
@@ -89,7 +92,14 @@ describe("AppSidebar", () => {
         .findAll(sel("app-sidebar-link-label"))
         .map((label) => label.text());
 
-      expect(labels).toEqual(["Videos", "Audiobooks", "Articles", "Flashcards"]);
+      expect(labels).toEqual(["Home", "Videos", "Audiobooks", "Articles", "Flashcards"]);
+    });
+
+    it("starts the menu with a Home link showing the user icon", () => {
+      const home = factory().findAll(sel("app-sidebar-link"))[0];
+
+      expect(home?.attributes("href")).toBe("/app/home");
+      expect(home?.find(".fa-user").exists()).toBe(true);
     });
 
     it('shows the "Log out" label', () => {
@@ -146,8 +156,8 @@ describe("AppSidebar", () => {
       const firstLink = wrapper.findAll(sel("app-sidebar-link"))[0];
 
       expect(wrapper.find(sel("app-sidebar-link-label")).exists()).toBe(false);
-      expect(firstLink?.attributes("aria-label")).toBe("Videos");
-      expect(firstLink?.attributes("title")).toBe("Videos");
+      expect(firstLink?.attributes("aria-label")).toBe("Home");
+      expect(firstLink?.attributes("title")).toBe("Home");
     });
 
     it("turns log out into an icon button with an accessible name", () => {

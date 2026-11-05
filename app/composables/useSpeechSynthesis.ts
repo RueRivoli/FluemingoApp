@@ -1,4 +1,5 @@
 import { onBeforeUnmount, ref, type Ref } from "vue";
+import { pickSpeechVoice } from "~/utils/speechVoices";
 
 export interface SpeakOptions {
   /** BCP 47 language of the text, e.g. "fr-FR" */
@@ -30,6 +31,10 @@ export function useSpeechSynthesis(): UseSpeechSynthesisReturn {
     const utterance = new window.SpeechSynthesisUtterance(text);
     utterance.lang = language;
     utterance.rate = rate;
+    // Left to itself the browser may pick a network voice, which reads every
+    // rate at the same speed: the slow button would change nothing.
+    const voice = pickSpeechVoice(window.speechSynthesis.getVoices(), language);
+    if (voice) utterance.voice = voice;
     // Clicking quickly from word to word should not queue the readings.
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);

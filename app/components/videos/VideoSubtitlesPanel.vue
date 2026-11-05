@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * VideoSubtitlesPanel — subtitles column of the video page (Figma
- * SubtitlesPanel): header with a "Translation" switch (only when the
- * transcript has translations) and the mode switch — Contextual: the units of
+ * SubtitlesPanel): header with the mode switch and, on the same row, an
+ * icon-only "Show Translation" switch (only when the transcript has
+ * translations) — Contextual: the units of
  * the transcript are clickable; Words: every single word is; Standard: none —,
  * the scrolling list of lines with the one
  * being spoken highlighted and kept in view, and a hint. Clicking a line
@@ -37,13 +38,13 @@ interface Props {
   cues: readonly SubtitleCue[];
   /** Current time of the video, in seconds */
   currentTime?: number;
-  /** The transcript has units: offers the contextual mode, selected first */
-  hasUnits?: boolean;
+  /** Offers the contextual mode, selected first (transcript with units, allowed by the video) */
+  showContextualMode?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   currentTime: 0,
-  hasUnits: false,
+  showContextualMode: false,
 });
 
 const emit = defineEmits<{
@@ -56,6 +57,9 @@ const emit = defineEmits<{
 /** Share of the list height left above the active line once scrolled to it. */
 const ACTIVE_LINE_OFFSET_RATIO = 1 / 3;
 
+/** Accessible name and tooltip of the icon-only translation switch. */
+const TRANSLATION_LABEL = "Show Translation";
+
 /** Where the word whose definition is open sits. */
 interface SelectedWord {
   cueIndex: number;
@@ -63,7 +67,7 @@ interface SelectedWord {
 }
 
 const showTranslation = ref(true);
-const mode = ref<SubtitleMode>(defaultMode(props.hasUnits));
+const mode = ref<SubtitleMode>(defaultMode(props.showContextualMode));
 const list = ref<HTMLElement | null>(null);
 const popover = ref<InstanceType<typeof VideoWordPopover> | null>(null);
 const selectedWord = ref<SelectedWord | null>(null);
@@ -72,7 +76,7 @@ const hasTranslations = computed(() =>
   props.cues.some((cue) => cue.translation),
 );
 const modes = computed<readonly SubtitleMode[]>(() =>
-  props.hasUnits ? SUBTITLE_MODES : SUBTITLE_MODES.filter((value) => value !== "contextual"),
+  props.showContextualMode ? SUBTITLE_MODES : SUBTITLE_MODES.filter((value) => value !== "contextual"),
 );
 // Words of each line, computed once per transcript (not on every mode switch).
 const wordSegments = computed(() => props.cues.map(splitCueIntoWords));
@@ -109,13 +113,13 @@ watch(mode, () => popover.value?.close());
 
 // Another video: back to the best mode it offers.
 watch(
-  () => props.hasUnits,
-  (hasUnits) => (mode.value = defaultMode(hasUnits)),
+  () => props.showContextualMode,
+  (showContextualMode) => (mode.value = defaultMode(showContextualMode)),
 );
 
-/** Contextual when the transcript has units, single words otherwise. */
-function defaultMode(hasUnits: boolean): SubtitleMode {
-  return hasUnits ? "contextual" : "words";
+/** Contextual when it is offered, single words otherwise. */
+function defaultMode(showContextualMode: boolean): SubtitleMode {
+  return showContextualMode ? "contextual" : "words";
 }
 
 function openWord(cueIndex: number, word: WordDefinition, target: HTMLElement) {
@@ -143,16 +147,26 @@ function selectedSegmentIndex(cueIndex: number): number | null {
     <header class="video-subtitles-panel__header">
       <span class="fa-regular fa-closed-captioning video-subtitles-panel__icon" aria-hidden="true" />
       <h2 id="video-subtitles-title" class="video-subtitles-panel__title">Subtitles</h2>
-      <div
-        v-if="hasTranslations"
-        class="video-subtitles-panel__toggle"
-        data-testid="video-subtitles-translation-toggle"
-      >
-        <label for="video-subtitles-translation">Translation</label>
-        <ToggleSwitch v-model="showTranslation" input-id="video-subtitles-translation" />
-      </div>
-      <div class="video-subtitles-panel__modes">
+      <div class="video-subtitles-panel__controls">
         <VideoSubtitleModeSwitch v-model="mode" :modes="modes" />
+        <!-- Icon only so it fits next to the mode switch; the label stays for
+             screen readers and as the tooltip. -->
+        <div
+          v-if="hasTranslations"
+          class="video-subtitles-panel__toggle"
+          :title="TRANSLATION_LABEL"
+          data-testid="video-subtitles-translation-toggle"
+        >
+          <label for="video-subtitles-translation" class="video-subtitles-panel__toggle-label">
+            <span
+              class="fa-solid fa-language video-subtitles-panel__toggle-icon"
+              aria-hidden="true"
+              data-testid="video-subtitles-translation-icon"
+            />
+            <span class="sr-only">{{ TRANSLATION_LABEL }}</span>
+          </label>
+          <ToggleSwitch v-model="showTranslation" input-id="video-subtitles-translation" />
+        </div>
       </div>
     </header>
 
@@ -214,9 +228,15 @@ function selectedSegmentIndex(cueIndex: number): number | null {
   border-bottom: 1px solid var(--color-chip-theme);
 }
 
-/* Own row under the title; the switch inside keeps its content width. */
-.video-subtitles-panel__modes {
+/* Own row under the title: mode switch on the left, icon-only translation
+   switch on the right; it only wraps on very narrow panels. */
+.video-subtitles-panel__controls {
+  display: flex;
   flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .video-subtitles-panel__icon {
@@ -240,6 +260,16 @@ function selectedSegmentIndex(cueIndex: number): number | null {
   color: var(--color-chip-theme-text);
   font-size: 13px;
   font-weight: 500;
+}
+
+.video-subtitles-panel__toggle-label {
+  display: flex;
+  cursor: pointer;
+}
+
+.video-subtitles-panel__toggle-icon {
+  color: var(--color-primary-dark);
+  font-size: 14px;
 }
 
 /* Scrolls on its own: the panel keeps the height of the player column. */

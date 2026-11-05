@@ -4,11 +4,7 @@ import { flashcardToVocabularyItem } from "~/services/flashcardService";
 import { useUserStore } from "~/stores/user";
 import { NEWS_CONTENT_TYPE } from "~/utils/articles";
 import { VIDEOS_CONTENT_TYPE } from "~/utils/videos";
-import type {
-  Flashcard,
-  Vocabulary,
-  VocabularyItem,
-} from "~/types/vocabulary";
+import type { ContentVocabulary, Flashcard, Vocabulary, VocabularyItem } from "~/types/vocabulary";
 
 // Data access for the <language>_vocabulary and <language>_flashcards tables,
 // picked from the user's target language by languageTable(). Every function
@@ -89,9 +85,7 @@ async function getContentVocabulary(
  * language, with the user's flashcard status on each word.
  * @returns The words; an empty array when the article has none.
  */
-export function getMainArticleVocabulary(
-  articleId: number,
-): Promise<VocabularyItem[]> {
+export function getMainArticleVocabulary(articleId: number): Promise<VocabularyItem[]> {
   return getContentVocabulary(articleId, NEWS_CONTENT_TYPE);
 }
 
@@ -105,18 +99,17 @@ export function getVideoVocabulary(videoId: number): Promise<VocabularyItem[]> {
 }
 
 /**
- * Loads the words a user added themselves while reading an article: their
- * flashcards on that article that are not linked to a vocabulary row.
- * RLS restricts the flashcards to the signed-in user.
+ * Loads the words a user added themselves on a content: their flashcards on
+ * it that are not linked to a vocabulary row. RLS restricts the flashcards to
+ * the signed-in user. Flashcards only store the content's id, not its type,
+ * as in the mobile app.
  * @returns The words, oldest first; an empty array when there are none.
  */
-export async function getPersonalArticleVocabulary(
-  articleId: number,
-): Promise<VocabularyItem[]> {
+async function getPersonalContentVocabulary(contentId: number): Promise<VocabularyItem[]> {
   const { data, error } = await useSupabase()
     .from(await languageTable(FLASHCARDS_TABLE))
     .select("*")
-    .eq("content_id", articleId)
+    .eq("content_id", contentId)
     .is("vocabulary_id", null)
     .order("created_at");
   if (error) throw error;
@@ -124,17 +117,35 @@ export async function getPersonalArticleVocabulary(
 }
 
 /**
+ * Loads the words a user added themselves while reading an article.
+ * @returns The words, oldest first; an empty array when there are none.
+ */
+export function getPersonalArticleVocabulary(articleId: number): Promise<VocabularyItem[]> {
+  return getPersonalContentVocabulary(articleId);
+}
+
+/**
  * Loads both vocabulary lists of an article in parallel: the words chosen for
  * the article, and the ones the user added while reading it.
  * Throws if either query fails.
  */
-export async function getArticleVocabulary(articleId: number): Promise<{
-  mainVocabulary: VocabularyItem[];
-  personalVocabulary: VocabularyItem[];
-}> {
+export async function getArticleVocabulary(articleId: number): Promise<ContentVocabulary> {
   const [mainVocabulary, personalVocabulary] = await Promise.all([
     getMainArticleVocabulary(articleId),
     getPersonalArticleVocabulary(articleId),
+  ]);
+  return { mainVocabulary, personalVocabulary };
+}
+
+/**
+ * Loads both vocabulary lists of a video in parallel: the words chosen for the
+ * video, and the ones the user added while watching it.
+ * Throws if either query fails.
+ */
+export async function getVideoVocabularyLists(videoId: number): Promise<ContentVocabulary> {
+  const [mainVocabulary, personalVocabulary] = await Promise.all([
+    getVideoVocabulary(videoId),
+    getPersonalContentVocabulary(videoId),
   ]);
   return { mainVocabulary, personalVocabulary };
 }

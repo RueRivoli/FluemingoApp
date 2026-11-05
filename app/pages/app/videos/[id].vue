@@ -9,6 +9,7 @@ import VideoTabs, { type VideoTabValue } from "~/components/videos/VideoTabs.vue
 import * as videoService from "~/services/videoService";
 import VocabularyList from "~/components/content/VocabularyList.vue";
 import { useAudioPlayer } from "~/composables/useAudioPlayer";
+import { useVocabularySaving } from "~/composables/useVocabularySaving";
 import { toContentFileUrl } from "~/services/contentStorage";
 import * as quizService from "~/services/quizService";
 import * as vocabularyService from "~/services/vocabularyService";
@@ -35,8 +36,9 @@ const {
       : Promise.resolve(null),
 );
 
-// Same words as the mobile app (fr_vocabulary, content_type 3). Lazy: the
-// Video tab shows first, the vocabulary loads meanwhile.
+// Same words as the mobile app (fr_vocabulary, content_type 3), plus the ones
+// the user added on the video. Lazy: the Video tab shows first, the
+// vocabulary loads meanwhile.
 const {
   data: vocabulary,
   pending: isVocabularyPending,
@@ -45,10 +47,12 @@ const {
   () => `video-vocabulary-${contentLanguage.value}-${route.params.id}`,
   () =>
     Number.isInteger(videoId.value)
-      ? vocabularyService.getVideoVocabulary(videoId.value)
-      : Promise.resolve([]),
+      ? vocabularyService.getVideoVocabularyLists(videoId.value)
+      : Promise.resolve({ mainVocabulary: [], personalVocabulary: [] }),
   { lazy: true },
 );
+// Bookmark of a word: creates its flashcard (with a generated example) or deletes it.
+const { toggleSaved, hasError: hasSavingError } = useVocabularySaving(vocabulary, videoId);
 
 // Same questions as the mobile app (fr_quiz_models, type 3). Lazy, like the vocabulary.
 const {
@@ -132,7 +136,7 @@ useHead(() => ({ title: `${title.value} — Fluemingo` }));
           <VideoSubtitlesPanel
             class="absolute inset-0"
             :cues="video.subtitles"
-            :has-units="video.hasUnits"
+            :show-contextual-mode="video.showContextualMode"
             :current-time="currentTime"
             @seek="(seconds: number) => player?.seekTo(seconds)"
             @word-open="player?.pause()"
@@ -148,13 +152,20 @@ useHead(() => ({ title: `${title.value} — Fluemingo` }));
       <p v-else-if="isVocabularyPending" class="py-10 text-center text-text-light">
         Loading the vocabulary…
       </p>
-      <VocabularyList
-        v-else
-        class="mt-2"
-        :main-words="vocabulary ?? []"
-        :playing-id="playingWordId"
-        @play-audio="playWordAudio"
-      />
+      <template v-else>
+        <p v-if="hasSavingError" class="mt-2 text-error" role="alert">
+          Your flashcards could not be updated. Please try again.
+        </p>
+        <VocabularyList
+          class="mt-2"
+          :main-words="vocabulary?.mainVocabulary ?? []"
+          :personal-words="vocabulary?.personalVocabulary ?? []"
+          :playing-id="playingWordId"
+          is-masonry
+          @play-audio="playWordAudio"
+          @toggle-saved="toggleSaved"
+        />
+      </template>
     </template>
 
     <template #quiz>

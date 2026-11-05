@@ -9,7 +9,7 @@
  * - Row → VideoInfo mapping: youtube id, channel and its avatar, thumbnail, level, category,
  *   featured flag, length, subtitles, speech rate, NEW from the publication date
  * - getVideo: one video by id with its subtitles (from content, empty when
- *   not transcribed), null when missing or for languages without a
+ *   not transcribed), contextual mode only with units and show_contextual_mode, null when missing or for languages without a
  *   video table, throws on error
  * - toContentImageUrl: storage path → public URL, full URL kept, empty → null
  * - toContentFileUrl: audio storage path → public URL, full URL kept, empty → null
@@ -72,6 +72,7 @@ function row(overrides: Partial<VideoRow> = {}): VideoRow {
     level: "b1",
     category: "slow_french",
     is_featured: true,
+    show_contextual_mode: true,
     duration_seconds: 860,
     has_captions: true,
     caption_type: "manual",
@@ -195,14 +196,18 @@ describe("videoService", () => {
     });
 
     it.each([
-      ["has units", [{ text: "Bonjour" }], true],
-      ["has no units", undefined, false],
-    ])("tells whether the transcript %s", async (_label, units, hasUnits) => {
-      const content = { paragraphs: [{ sentences: [{ text: "Bonjour.", start: 0, units }] }] };
-      mockQuery({ data: row({ content }), error: null });
+      ["the transcript has units and the row allows it", [{ text: "Bonjour" }], true, true],
+      ["the transcript has no units", undefined, true, false],
+      ["the row hides it", [{ text: "Bonjour" }], false, false],
+    ])(
+      "offers the contextual mode only when %s",
+      async (_label, units, showContextualMode, expected) => {
+        const content = { paragraphs: [{ sentences: [{ text: "Bonjour.", start: 0, units }] }] };
+        mockQuery({ data: row({ content, show_contextual_mode: showContextualMode }), error: null });
 
-      expect((await getVideo(42))?.hasUnits).toBe(hasUnits);
-    });
+        expect((await getVideo(42))?.showContextualMode).toBe(expected);
+      },
+    );
 
     it("has no subtitles while the video is not transcribed", async () => {
       mockQuery({ data: row({ content: null }), error: null });

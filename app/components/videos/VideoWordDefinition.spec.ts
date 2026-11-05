@@ -8,6 +8,7 @@
  * - Chips: spelled-out grammar tag, "proper noun"; none without either
  * - Pronunciation buttons: hidden unless canListen; emit "listen" with slow
  *   true / false; accessible names
+ * - Contextual mode: translation right under the word, then chips, base form, note
  * - Default slot rendered at the bottom
  */
 import { mount } from "@vue/test-utils";
@@ -32,7 +33,10 @@ function factory(word: Partial<WordDefinition> = {}, props: Record<string, unkno
 }
 
 // NuxtImg is a Nuxt global, not registered in Jest: render a plain <img>.
-const NUXT_IMG_STUB = { props: ["src"], template: '<img :src="src" v-bind="$attrs" />' };
+const NUXT_IMG_STUB = {
+  props: ["src"],
+  template: '<img :src="src" v-bind="$attrs" />',
+};
 
 const sel = (id: string) => `[data-testid="${id}"]`;
 const chips = (wrapper: ReturnType<typeof factory>) =>
@@ -115,9 +119,49 @@ describe("VideoWordDefinition", () => {
       expect(wrapper.get(sel("video-word-definition-listen")).attributes("aria-label")).toBe(
         "Listen to “les amis”",
       );
-      expect(
-        wrapper.get(sel("video-word-definition-listen-slow")).attributes("aria-label"),
-      ).toBe("Listen to “les amis” slowly");
+      expect(wrapper.get(sel("video-word-definition-listen-slow")).attributes("aria-label")).toBe(
+        "Listen to “les amis” slowly",
+      );
+    });
+  });
+
+  describe("contextual mode", () => {
+    const ORDER = [
+      "video-word-definition-word",
+      "video-word-definition-translation",
+      "video-word-definition-chip",
+      "video-word-definition-basis",
+      "video-word-definition-note",
+    ];
+    const order = (wrapper: ReturnType<typeof factory>) =>
+      wrapper
+        .findAll("[data-testid]")
+        .map((el) => el.attributes("data-testid"))
+        .filter((id): id is string => ORDER.includes(id ?? ""));
+
+    it("puts the translation, then the chips, then the base form", () => {
+      const wrapper = factory({ note: "a note" }, { contextual: true });
+
+      expect(order(wrapper)).toEqual(ORDER);
+    });
+
+    it("puts the translation right under the word", () => {
+      const wrapper = factory({}, { contextual: true });
+      const word = wrapper.get(sel("video-word-definition-word")).element;
+
+      expect(word.nextElementSibling).toBe(
+        wrapper.get(sel("video-word-definition-translation")).element,
+      );
+    });
+
+    it("keeps the base form under the word otherwise", () => {
+      expect(order(factory({ note: "a note" }))).toEqual([
+        "video-word-definition-word",
+        "video-word-definition-basis",
+        "video-word-definition-chip",
+        "video-word-definition-translation",
+        "video-word-definition-note",
+      ]);
     });
   });
 

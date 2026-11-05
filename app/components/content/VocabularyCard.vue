@@ -2,7 +2,8 @@
 /**
  * VocabularyCard — one vocabulary entry: word, grammatical tag and audio
  * button, the translation below, and a bookmark to save the word to the
- * user's flashcards (Figma VocabularyItemCard). Buttons are PrimeVue Buttons.
+ * user's flashcards (Figma VocabularyItemCard). A user icon marks the words
+ * the user added themselves. Buttons are PrimeVue Buttons.
  *
  * @example
  * <VocabularyCard
@@ -17,6 +18,7 @@
  */
 import { computed } from "vue";
 import Button from "primevue/button";
+import { FLASHCARD_STATUSES, type FlashcardStatus } from "~/utils/flashcardDecks";
 
 interface Props {
   /** Word or expression in the learned language */
@@ -29,6 +31,13 @@ interface Props {
   hasAudio?: boolean;
   /** The pronunciation is playing: the audio icon is coloured */
   isPlaying?: boolean;
+  /** The user added the word themselves: shows the user icon */
+  isAddedByUser?: boolean;
+  /**
+   * Deck of the saved word ("saved", "training", "mastered", "difficult"):
+   * colors the border, the audio icon and the bookmark; null when not saved
+   */
+  status?: string | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -36,6 +45,8 @@ const props = withDefaults(defineProps<Props>(), {
   translation: null,
   hasAudio: false,
   isPlaying: false,
+  isAddedByUser: false,
+  status: null,
 });
 
 const emit = defineEmits<{
@@ -52,43 +63,50 @@ const AUDIO_PASS_THROUGH = {
   icon: { "aria-hidden": "true", "data-testid": "vocabulary-card-audio-icon" },
 } as const;
 
+const ADDED_BY_USER_LABEL = "Added by you";
+
+/**
+ * Deck whose color the card takes. A bookmarked word without a known deck
+ * (just clicked, or an unexpected status) takes the "Saved" one.
+ */
+const deck = computed<FlashcardStatus | null>(() => {
+  const status = FLASHCARD_STATUSES.find((known) => known === props.status);
+  return status ?? (isSaved.value ? "saved" : null);
+});
+
 const audioLabel = computed(() => `Listen to "${props.word}"`);
 
 const audioIcon = computed(() =>
-  props.isPlaying
-    ? "fa-solid fa-circle-waveform-lines"
-    : "fa-light fa-circle-waveform-lines",
+  props.isPlaying ? "fa-solid fa-circle-waveform-lines" : "fa-light fa-circle-waveform-lines",
 );
 
 const saveLabel = computed(() =>
-  isSaved.value
-    ? `Remove "${props.word}" from flashcards`
-    : `Save "${props.word}" to flashcards`,
+  isSaved.value ? `Remove "${props.word}" from flashcards` : `Save "${props.word}" to flashcards`,
 );
 </script>
 
 <template>
-  <div class="vocabulary-card" data-testid="vocabulary-card">
+  <div
+    :class="['vocabulary-card', deck && ['vocabulary-card--in-deck', `vocabulary-card--${deck}`]]"
+    data-testid="vocabulary-card"
+  >
     <div class="vocabulary-card__text">
       <div class="vocabulary-card__word-row">
-        <span
-          class="vocabulary-card__word"
-          data-testid="vocabulary-card-word"
-          >{{ word }}</span
-        >
-        <span
-          v-if="type"
-          class="vocabulary-card__type"
-          data-testid="vocabulary-card-type"
-        >
+        <span class="vocabulary-card__word" data-testid="vocabulary-card-word">{{ word }}</span>
+        <span v-if="type" class="vocabulary-card__type" data-testid="vocabulary-card-type">
           {{ type }}
         </span>
+        <span
+          v-if="isAddedByUser"
+          class="vocabulary-card__added-by-user fa-solid fa-user"
+          role="img"
+          :aria-label="ADDED_BY_USER_LABEL"
+          :title="ADDED_BY_USER_LABEL"
+          data-testid="vocabulary-card-added-by-user"
+        />
         <Button
           v-if="hasAudio"
-          :class="[
-            'vocabulary-card__audio',
-            { 'vocabulary-card__audio--playing': isPlaying },
-          ]"
+          :class="['vocabulary-card__audio', { 'vocabulary-card__audio--playing': isPlaying }]"
           :icon="audioIcon"
           text
           rounded
@@ -162,6 +180,11 @@ const saveLabel = computed(() =>
   font-weight: 300;
 }
 
+.vocabulary-card__added-by-user {
+  color: #9e9e9e;
+  font-size: 14px;
+}
+
 .vocabulary-card__translation {
   color: #727272;
   font-size: 16px;
@@ -195,5 +218,33 @@ const saveLabel = computed(() =>
   width: 40px;
   height: 40px;
   font-size: 26px;
+}
+
+/* A saved word takes its deck's color on the border, the audio icon and the
+   bookmark (the colors of the deck badges of VocabularyItemCard). */
+.vocabulary-card--saved {
+  --vocabulary-card-accent: var(--color-primary);
+}
+
+.vocabulary-card--training {
+  --vocabulary-card-accent: var(--color-secondary);
+}
+
+.vocabulary-card--mastered {
+  --vocabulary-card-accent: var(--color-success);
+}
+
+.vocabulary-card--difficult {
+  --vocabulary-card-accent: var(--color-error);
+}
+
+.vocabulary-card--in-deck {
+  border-color: var(--vocabulary-card-accent);
+}
+
+/* Also while playing: the solid icon is enough to tell it apart. */
+.vocabulary-card--in-deck .vocabulary-card__audio,
+.vocabulary-card--in-deck .vocabulary-card__save {
+  color: var(--vocabulary-card-accent);
 }
 </style>

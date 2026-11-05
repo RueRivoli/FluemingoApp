@@ -40,7 +40,7 @@ const MODES: readonly ModeOption[] = [
   {
     value: "words",
     label: "Words",
-    icon: "fa-language",
+    icon: "fa-spell-check",
     hint: "Click any single word to translate it",
   },
   {
