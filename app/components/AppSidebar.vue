@@ -242,7 +242,7 @@ function isActive(path?: string) {
   align-items: center;
   gap: 0.75rem;
   padding: 0.6rem 0.9rem;
-  color: var(--color-text);
+  color: var(--color-text-primary);
   text-decoration: none;
   border-radius: 6px;
 }

@@ -18,7 +18,6 @@ import type { VideoInfo } from "~/types/video";
 import ContentCategoryChip from "~/components/content/ContentCategoryChip.vue";
 import ThemeChip from "~/components/ThemeChip.vue";
 import { buildVideoMetaItems, VIDEO_CATEGORIES } from "~/utils/videos";
-import { THEMES } from "~/utils/themes";
 
 interface Props {
   /** The video to show */
@@ -55,13 +54,6 @@ const category = computed(() =>
   props.video.category ? VIDEO_CATEGORIES[props.video.category] : null,
 );
 
-const theme1 = computed(() =>
-  props.video.theme1 ? THEMES[props.video.theme1] : null,
-);
-
-const theme2 = computed(() =>
-  props.video.theme2 ? THEMES[props.video.theme2] : null,
-);
 // Clamped so a bad value never draws the bar outside the thumbnail.
 const progressWidth = computed(() => {
   if (!props.progress || props.progress <= 0) return null;
@@ -135,15 +127,10 @@ const progressWidth = computed(() => {
           light
         />
         <ThemeChip
-          v-if="theme1"
-          :label="theme1.label"
-          :icon="theme1.icon"
-          light
-        />
-        <ThemeChip
-          v-if="theme2"
-          :label="theme2.label"
-          :icon="theme2.icon"
+          v-for="theme in video.themes"
+          :key="theme.id"
+          :label="theme.label"
+          :icon="theme.icon"
           light
         />
       </div>

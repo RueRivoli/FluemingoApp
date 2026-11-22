@@ -15,6 +15,8 @@ interface ModeOption {
   label: string;
   /** Font Awesome icon class */
   icon: string;
+  /** Font Awesome style of the icon: filled by default, outline for "fa-regular" */
+  iconStyle?: "fa-solid" | "fa-regular";
   /** Tooltip explaining the mode */
   hint: string;
 }
@@ -35,6 +37,8 @@ const MODES: readonly ModeOption[] = [
     value: "contextual",
     label: "Contextual",
     icon: "fa-puzzle-piece",
+    // Outline only: the filled piece looked too heavy next to the label.
+    iconStyle: "fa-regular",
     hint: "Click words and expressions for their meaning in this sentence",
   },
   {
@@ -74,7 +78,7 @@ const options = computed(() => MODES.filter((option) => props.modes.includes(opt
       :data-testid="`video-subtitle-mode-${option.value}`"
       @click="mode = option.value"
     >
-      <span :class="['fa-solid', option.icon]" aria-hidden="true" />
+      <span :class="[option.iconStyle ?? 'fa-solid', option.icon]" aria-hidden="true" />
       {{ option.label }}
     </button>
   </div>

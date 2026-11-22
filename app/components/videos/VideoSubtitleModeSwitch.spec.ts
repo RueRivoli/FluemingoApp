@@ -3,7 +3,8 @@
  *
  * Covers:
  * - Renders the three modes with their label, Contextual pressed by default
- * - Words uses the spell-check icon
+ * - Words uses the spell-check icon; Contextual an outline puzzle piece,
+ *   the other icons stay filled
  * - Only the modes given in `modes` are shown
  * - The pressed option follows v-model
  * - Clicking an option updates v-model
@@ -42,6 +43,19 @@ describe("VideoSubtitleModeSwitch", () => {
       const icon = factory().get(`${sel("video-subtitle-mode-words")} span`);
 
       expect(icon.classes()).toContain("fa-spell-check");
+    });
+
+    it("shows an outline puzzle piece on Contextual", () => {
+      const icon = factory().get(`${sel("video-subtitle-mode-contextual")} span`);
+
+      expect(icon.classes()).toEqual(expect.arrayContaining(["fa-regular", "fa-puzzle-piece"]));
+      expect(icon.classes()).not.toContain("fa-solid");
+    });
+
+    it("keeps the other icons filled", () => {
+      const icon = factory().get(`${sel("video-subtitle-mode-words")} span`);
+
+      expect(icon.classes()).toContain("fa-solid");
     });
 
     it("presses Contextual by default", () => {

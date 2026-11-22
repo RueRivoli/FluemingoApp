@@ -89,14 +89,14 @@ const currentYear = new Date().getFullYear();
 
 .footer-links-item a {
   text-decoration: none;
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 
 .footer-links-item-title {
   font-size: 1.2rem;
   font-weight: 600;
   margin-bottom: 1rem;
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 
 .footer-copy-container {

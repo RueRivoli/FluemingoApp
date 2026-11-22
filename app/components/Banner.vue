@@ -69,7 +69,7 @@ const props = withDefaults(
 
 <style scoped>
 .banner {
-  color: var(--color-text);
+  color: var(--color-text-primary);
   background-color: var(--color-bg);
   border-radius: 1.5rem;
   margin: 0 auto var(--section-spacing);

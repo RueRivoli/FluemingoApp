@@ -4,13 +4,14 @@
  * Covers:
  * - Title and "Watch now" always shown
  * - Optional parts shown only when known: NEW badge, category chip (label + icon),
- *   channel, description, level, meta chips (length, subtitles, speech rate)
+ *   channel, description, level, theme chips, meta chips (length, subtitles, speech rate)
  * - "select" from the thumbnail and from "Watch now", not from the heart
  * - Locked content: "lockedClick" re-emitted
  */
 import { mount } from "@vue/test-utils";
 import { videoInfo } from "~~/tests/fixtures/video";
 import { VIDEO_CATEGORIES } from "~/utils/videos";
+import { toThemeChips } from "~/utils/themes";
 import FeaturedVideoCard from "./FeaturedVideoCard.vue";
 
 /** Mounts FeaturedVideoCard with a bare video; override the video or the props per test. */
@@ -50,6 +51,14 @@ describe("FeaturedVideoCard", () => {
   });
 
   describe("optional parts", () => {
+    it("shows the theme chips, even without a level", () => {
+      // Real row: theme_1 "food", theme_2 "" (empty, skipped).
+      const wrapper = factory({ level: null, themes: toThemeChips(["food", ""]) });
+      const labels = wrapper.findAll(sel("theme-chip")).map((chip) => chip.text());
+
+      expect(labels).toEqual(["Food"]);
+    });
+
     it("shows the NEW badge", () => {
       expect(factory({ isNew: true }).find(sel("new-chip")).exists()).toBe(true);
     });

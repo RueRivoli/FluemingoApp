@@ -245,7 +245,7 @@ useSeoMeta({
 
 .form-group label {
   font-weight: 500;
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 
 .form-group input,
@@ -256,7 +256,7 @@ useSeoMeta({
   font-family: inherit;
   font-size: 1rem;
   background: var(--color-bg);
-  color: var(--color-text);
+  color: var(--color-text-primary);
   transition: border-color 0.2s;
 }
 

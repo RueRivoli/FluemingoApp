@@ -8,14 +8,13 @@ import type {
   AudiobooksByCategory,
   Chapter,
 } from "~/types/audiobook";
-import type { ArticleCardTheme } from "~/types/theme";
 import { toLevel } from "~/utils/articles";
 import {
   AUDIOBOOKS_CONTENT_TYPE,
   groupAudiobooksByCategory,
 } from "~/utils/audiobooks";
 import { LEVELS, type Level } from "~/utils/constants";
-import { toThemeChip, type ThemeId } from "~/utils/themes";
+import { toThemeChips, type ThemeId } from "~/utils/themes";
 
 // Data access for the <language>_content tables (fr_content, en_content…),
 // picked from the user's target language by languageTable(). Every function
@@ -31,15 +30,6 @@ function toImageUrl(path: string | null): string | null {
   if (ABSOLUTE_URL.test(path)) return path;
   return useSupabase().storage.from(CONTENT_BUCKET).getPublicUrl(path).data
     .publicUrl;
-}
-
-/** Turns the category_1..3 columns into theme chips, skipping null/undefined ones. */
-function toThemes(
-  categories: (string | null | undefined)[],
-): ArticleCardTheme[] {
-  return categories
-    .filter((category): category is string => category != null)
-    .map(toThemeChip);
 }
 
 /**
@@ -63,7 +53,7 @@ function toAudiobookInfo(row: Content): AudiobookInfo {
     imageUrl: toImageUrl(row.img_url),
     publishedAt: row.published_at,
     level: toLevel(row.level),
-    themes: toThemes([row.category_1, row.category_2, row.category_3]),
+    themes: toThemeChips([row.category_1, row.category_2, row.category_3]),
     accent: row.accent,
     author: row.author,
     isNew: row.is_new ?? false,

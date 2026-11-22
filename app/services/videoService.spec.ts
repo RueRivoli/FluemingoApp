@@ -9,7 +9,7 @@
  * - Row → VideoInfo mapping: youtube id, channel and its avatar, thumbnail, level, category,
  *   featured flag, length, subtitles, speech rate, NEW from the publication date
  * - getVideo: one video by id with its subtitles (from content, empty when
- *   not transcribed), contextual mode only with units and show_contextual_mode, null when missing or for languages without a
+ *   not transcribed), the English description, contextual mode only with units and show_contextual_mode, null when missing or for languages without a
  *   video table, throws on error
  * - toContentImageUrl: storage path → public URL, full URL kept, empty → null
  * - toContentFileUrl: audio storage path → public URL, full URL kept, empty → null
@@ -71,6 +71,8 @@ function row(overrides: Partial<VideoRow> = {}): VideoRow {
     thumbnail_url: "https://i.ytimg.com/vi/abc123/hqdefault.jpg",
     level: "b1",
     category: "slow_french",
+    theme_1: "Art",
+    theme_2: null,
     is_featured: true,
     show_contextual_mode: true,
     duration_seconds: 860,
@@ -195,6 +197,22 @@ describe("videoService", () => {
       expect((await getVideo(42))?.subtitles[0]?.translation).toBe("Hola.");
     });
 
+    it("gives the English description, whatever the native language", async () => {
+      mockStore("fr", "es");
+      mockQuery({
+        data: row({ description_en: "Follow Camille…", description_es: "Sigue a Camille…" }),
+        error: null,
+      });
+
+      expect((await getVideo(42))?.descriptionEn).toBe("Follow Camille…");
+    });
+
+    it.each([null, "  "])("has no English description when it is %p", async (descriptionEn) => {
+      mockQuery({ data: row({ description_en: descriptionEn }), error: null });
+
+      expect((await getVideo(42))?.descriptionEn).toBeNull();
+    });
+
     it.each([
       ["the transcript has units and the row allows it", [{ text: "Bonjour" }], true, true],
       ["the transcript has no units", undefined, true, false],
@@ -253,6 +271,7 @@ describe("videoService", () => {
           isNew: true,
           isFeatured: true,
           category: "SlowFrench",
+          themes: [{ id: "art", label: "Art", icon: "fa-regular fa-palette" }],
           duration: 860,
           subtitles: "native",
           speechRate: "slow",

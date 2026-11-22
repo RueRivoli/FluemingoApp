@@ -76,7 +76,7 @@ describe("VideoCard", () => {
     });
 
     it("uses the light version of the level, category and theme chips", () => {
-      const wrapper = factory({ level: "B1", category: "SlowFrench", theme1: "art" });
+      const wrapper = factory({ level: "B1", category: "SlowFrench", themes: [{ id: "art", label: "Art" }] });
 
       expect(wrapper.get(sel("level-chip")).classes()).toContain("text-xs");
       expect(wrapper.get(sel("content-category-chip")).classes()).toContain(

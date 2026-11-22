@@ -79,7 +79,7 @@ async function scrollToSection(id: string) {
 }
 .navbar-light {
   background-color: var(--color-background);
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 .nav-links {
   display: flex;
@@ -108,7 +108,7 @@ async function scrollToSection(id: string) {
 }
 .nav-links-light a:not(.p-button),
 .nav-links-light :deep(a:not(.p-button)) {
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 .nav-links-blue a:not(.p-button),
 .nav-links-blue :deep(a:not(.p-button)) {

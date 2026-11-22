@@ -127,7 +127,7 @@ const audioLabel = computed(() => `Listen to "${props.word}"`);
     </div>
 
     <span
-      :class="['vocabulary-item-card__badge', `vocabulary-item-card__badge--${status}`]"
+      class="vocabulary-item-card__badge"
       role="img"
       :aria-label="badge.label"
       data-testid="vocabulary-item-card-badge"
@@ -243,30 +243,14 @@ const audioLabel = computed(() => `Listen to "${props.word}"`);
   line-height: 20px;
 }
 
+/* Icon only, in the deck color: no tinted square behind it. */
 .vocabulary-item-card__badge {
   display: grid;
   place-items: center;
   flex-shrink: 0;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
   color: var(--vocabulary-item-card-accent);
   font-size: 18px;
-}
-
-.vocabulary-item-card__badge--saved {
-  background-color: var(--color-primary-pastel);
-}
-
-.vocabulary-item-card__badge--difficult {
-  background-color: var(--color-danger-pastel);
-}
-
-.vocabulary-item-card__badge--training {
-  background-color: var(--color-secondary-pastel);
-}
-
-.vocabulary-item-card__badge--mastered {
-  background-color: color-mix(in srgb, var(--color-success) 18%, var(--color-bg));
 }
 </style>

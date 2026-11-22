@@ -145,7 +145,7 @@ useSeoMeta({
   gap: 0.375rem;
   border: 1px solid var(--color-border);
   background-color: var(--color-bg);
-  color: var(--color-text);
+  color: var(--color-text-primary);
   border-radius: 999px;
   padding: 0.375rem 0.875rem;
   font: inherit;

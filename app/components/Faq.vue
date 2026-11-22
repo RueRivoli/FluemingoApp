@@ -99,7 +99,7 @@ function toggle(index: number) {
 .faq {
   padding: var(--section-spacing) var(--page-gutter);
   background-color: var(--color-background);
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 
 .faq-inner {

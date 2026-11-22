@@ -4,7 +4,7 @@
  * font_awesome_flutter, FontAwesomeIcons.<name> is the Regular style (Solid is
  * solid<Name>).
  */
-import type { ArticleCardTheme } from "~/types/article";
+import type { ArticleCardTheme } from "~/types/theme";
 
 interface ThemeDisplay {
   /** Display label */
@@ -79,4 +79,11 @@ export function toThemeChip(value: string): ArticleCardTheme {
   const id = toThemeId(value);
   if (!id) return { id: value, label: value };
   return { id, ...THEMES[id] };
+}
+
+/** Turns theme columns from the database into chips, skipping empty ones. */
+export function toThemeChips(
+  values: (string | null | undefined)[],
+): ArticleCardTheme[] {
+  return values.filter((value): value is string => Boolean(value)).map(toThemeChip);
 }

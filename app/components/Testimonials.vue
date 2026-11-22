@@ -126,7 +126,7 @@ const getDate = (date: string) => {
   padding: var(--section-spacing) 0;
   background-color: var(--color-background);
   opacity: 0.8;
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 
 .section-title {
@@ -207,7 +207,7 @@ const getDate = (date: string) => {
 
 .feature-review {
   font-size: 1rem;
-  color: var(--color-text);
+  color: var(--color-text-primary);
   /* background-color: var(--color-primary);
   border: 1px solid var(--color-border); */
   padding: 0.5rem;

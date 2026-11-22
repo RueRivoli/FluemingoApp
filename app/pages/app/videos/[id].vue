@@ -2,6 +2,8 @@
 import { computed, ref } from "vue";
 import { storeToRefs } from "pinia";
 import { useAsyncData, useRoute } from "#imports";
+import VideoDescription from "~/components/videos/VideoDescription.vue";
+import VideoPageMeta from "~/components/videos/VideoPageMeta.vue";
 import VideoPlayer from "~/components/videos/VideoPlayer.vue";
 import VideoQuiz from "~/components/videos/VideoQuiz.vue";
 import VideoSubtitlesPanel from "~/components/videos/VideoSubtitlesPanel.vue";
@@ -78,6 +80,8 @@ const currentTime = ref(0);
 const lastPlayedWordId = ref<number | null>(null);
 
 const title = computed(() => video.value?.title ?? "Video");
+// English lead; the French description stands in for videos not translated yet.
+const description = computed(() => video.value?.descriptionEn ?? video.value?.description ?? null);
 const playingWordId = computed(() =>
   isAudioPlaying.value ? lastPlayedWordId.value : null,
 );
@@ -102,6 +106,12 @@ useHead(() => ({ title: `${title.value} — Fluemingo` }));
       { text: title, href: route.path },
     ]"
   />
+  <!-- Figma "Video page": the description as a lead 8px under the title, then
+       channel and chips 12px below, tabs 20px below. Above the player, the
+       description is read before watching and no longer stretches the player
+       column (and with it the subtitles panel). -->
+  <VideoDescription v-if="description" :text="description" class="mt-2" />
+  <VideoPageMeta v-if="video" :video="video" class="mt-3" />
 
   <p v-if="error" class="mt-8 text-error" role="alert">
     The video could not be loaded.
@@ -111,7 +121,7 @@ useHead(() => ({ title: `${title.value} — Fluemingo` }));
     <NuxtLink :to="VIDEOS_PATH" class="text-primary-dark">Back to videos</NuxtLink>
   </p>
 
-  <VideoTabs v-else-if="video" v-model:tab="activeTab" class="mt-6">
+  <VideoTabs v-else-if="video" v-model:tab="activeTab" class="mt-5">
     <template #video>
       <!-- Figma "Video page": player column capped at 680px, subtitles panel
            taking the rest, as tall as the player column but at least 600px (it
@@ -124,12 +134,6 @@ useHead(() => ({ title: `${title.value} — Fluemingo` }));
             :title="video.title"
             @time-update="(seconds: number) => (currentTime = seconds)"
           />
-          <p
-            v-if="video.description"
-            class="whitespace-pre-line text-[15px] leading-5.5 text-text-light"
-          >
-            {{ video.description }}
-          </p>
         </div>
 
         <div class="relative h-130 lg:h-auto lg:min-h-150 lg:min-w-[320px] lg:flex-1">

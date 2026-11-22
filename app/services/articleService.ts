@@ -1,6 +1,5 @@
 import { useSupabase } from "~/composables/useSupabase";
 import { languageTable } from "~/services/languageTables";
-import type { ArticleCardTheme } from "~/types/article";
 import type { Level } from "~/utils/constants";
 import { LEVELS } from "~/utils/constants";
 import {
@@ -8,7 +7,7 @@ import {
   NEWS_CONTENT_TYPE,
   toLevel,
 } from "~/utils/articles";
-import { toThemeChip, type ThemeId } from "~/utils/themes";
+import { toThemeChips, type ThemeId } from "~/utils/themes";
 
 import type { Content, NewsArticleInfo } from "~/types/article";
 
@@ -28,15 +27,6 @@ function toImageUrl(path: string | null): string | null {
     .publicUrl;
 }
 
-/** Turns the category_1..3 columns into theme chips, skipping null/undefined ones. */
-function toThemes(
-  categories: (string | null | undefined)[],
-): ArticleCardTheme[] {
-  return categories
-    .filter((category): category is string => category != null)
-    .map(toThemeChip);
-}
-
 /** Maps a <language>_content row to the NewsArticleInfo the app displays. */
 function toNewsArticleInfo(row: Content): NewsArticleInfo {
   return {
@@ -54,7 +44,7 @@ function toNewsArticleInfo(row: Content): NewsArticleInfo {
     imageUrl: toImageUrl(row.img_url),
     publishedAt: row.published_at,
     level: toLevel(row.level),
-    themes: toThemes([row.category_1, row.category_2, row.category_3]),
+    themes: toThemeChips([row.category_1, row.category_2, row.category_3]),
     accent: row.accent,
     author: row.author,
   };

@@ -205,7 +205,7 @@ const xTicks = Array.from({ length: weeks }, (_, i) => ({
 .vocab {
   padding: var(--section-spacing) var(--page-gutter);
   background-color: var(--color-bg);
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 
 .vocab-inner {

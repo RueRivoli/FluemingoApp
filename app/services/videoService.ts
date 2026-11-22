@@ -12,6 +12,7 @@ import {
   toSubtitlesKind,
   toVideoCategory,
 } from "~/utils/videos";
+import { toThemeChips } from "~/utils/themes";
 import { VideoCategory } from "../utils/videos";
 
 // Data access for the <language>_videos tables. Throws the Supabase error on
@@ -80,8 +81,7 @@ function toVideoInfo(row: VideoCardRow): VideoInfo {
     isNew: isNewVideo(row.published_at),
     isFeatured: row.is_featured,
     category: toVideoCategory(row.category),
-    theme1: row.theme_1,
-    theme2: row.theme_2,
+    themes: toThemeChips([row.theme_1, row.theme_2]),
     duration: row.duration_seconds,
     subtitles: toSubtitlesKind(row.has_captions, row.caption_type),
     speechRate: toSpeechRate(row.speech_rate),
@@ -133,6 +133,7 @@ export async function getVideo(id: number): Promise<VideoDetail | null> {
   return {
     ...toVideoInfo(data),
     subtitles: buildSubtitleCues(data.content, nativeLanguage),
+    descriptionEn: data.description_en?.trim() || null,
     showContextualMode: data.show_contextual_mode && hasTranscriptUnits(data.content),
   };
 }

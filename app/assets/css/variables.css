@@ -45,7 +45,7 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   background-color: var(--color-background);
-  color: var(--color-text);
+  color: var(--color-text-primary);
   overflow-x: hidden;
 }
 

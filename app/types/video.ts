@@ -1,6 +1,6 @@
 import type { Tables } from "~~/shared/types/database";
 import type { Level } from "~/utils/constants";
-import type { ThemeId } from "~/utils/themes";
+import type { ArticleCardTheme } from "~/types/theme";
 
 import type { SpeechRate, SubtitlesKind, VideoCategory } from "~/utils/videos";
 
@@ -27,8 +27,8 @@ export interface VideoInfo {
   isFeatured: boolean;
   /** Category from the category column; null when unknown */
   category: VideoCategory | null;
-  theme1: ThemeId;
-  theme2: ThemeId;
+  /** Theme chips from theme_1 and theme_2; empty when the video has none */
+  themes: ArticleCardTheme[];
   /** Length in seconds; null when unknown */
   duration: number | null;
   subtitles: SubtitlesKind | null;
@@ -91,6 +91,8 @@ export interface WordDefinition {
 export interface VideoDetail extends VideoInfo {
   /** Sentences of the transcript, in order; empty until the video is transcribed */
   subtitles: SubtitleCue[];
+  /** The description in English (description_en); null when the video has none */
+  descriptionEn: string | null;
   /**
    * The contextual mode is offered: the transcript is cut into units
    * (paragraphs > sentences > units) and the row's show_contextual_mode is on

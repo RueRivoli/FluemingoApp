@@ -14,12 +14,12 @@ import ContentCategoryChip from "~/components/content/ContentCategoryChip.vue";
 import FavoriteToggleButton from "~/components/FavoriteToggleButton.vue";
 import LevelChip from "~/components/LevelChip.vue";
 import NewChip from "~/components/NewChip.vue";
+import ThemeChip from "~/components/ThemeChip.vue";
 import VideoChannel from "~/components/videos/VideoChannel.vue";
 import VideoMetaChip from "~/components/videos/VideoMetaChip.vue";
 import VideoThumbnail from "~/components/videos/VideoThumbnail.vue";
 import type { VideoInfo } from "~/types/video";
 import { buildVideoMetaItems, VIDEO_CATEGORIES } from "~/utils/videos";
-import { THEMES } from "~/utils/themes";
 
 interface Props {
   /** The video to feature */
@@ -112,7 +112,7 @@ const metaItems = computed(() =>
         {{ video.description }}
       </p>
       <div
-        v-if="video.level || metaItems.length"
+        v-if="video.level || video.themes.length"
         class="featured-video-card__row"
       >
         <LevelChip
@@ -123,14 +123,10 @@ const metaItems = computed(() =>
           class="px-2 py-1"
         />
         <ThemeChip
-          v-if="video.theme1"
-          :label="THEMES[video.theme1].label"
-          :icon="THEMES[video.theme1].icon"
-        />
-        <ThemeChip
-          v-if="video.theme2"
-          :label="THEMES[video.theme2].label"
-          :icon="THEMES[video.theme2].icon"
+          v-for="theme in video.themes"
+          :key="theme.id"
+          :label="theme.label"
+          :icon="theme.icon"
         />
         <!-- <VideoMetaChip
           v-for="item in metaItems"

@@ -141,13 +141,13 @@ useSeoMeta({
 .article-body :deep(h2) {
   margin: 2.5rem 0 0.75rem;
   font-size: 1.5rem;
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 
 .article-body :deep(h3) {
   margin: 1.75rem 0 0.5rem;
   font-size: 1.1875rem;
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 
 .article-body :deep(p) {

@@ -181,7 +181,7 @@ function next() {
 .functionnalities {
   padding: var(--section-spacing) var(--page-gutter);
   background-color: var(--color-background);
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 
 .section-title {
@@ -204,7 +204,7 @@ function next() {
 
 .highlight-secondary {
   background-color: var(--color-secondary);
-  color: var(--color-text);
+  color: var(--color-text-primary);
 }
 
 .features-carousel {

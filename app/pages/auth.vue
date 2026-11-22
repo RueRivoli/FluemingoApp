@@ -561,7 +561,7 @@ onBeforeUnmount(() => {
   font-weight: 500;
   font-size: 0.95rem;
   text-decoration: none;
-  color: var(--color-text);
+  color: var(--color-text-primary);
   transition: color 0.2s;
 }
 
