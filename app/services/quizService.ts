@@ -48,7 +48,8 @@ export async function getVideoQuiz(videoId: number): Promise<QuizQuestion[]> {
     .from(await languageTable(QUIZ_MODELS_TABLE))
     .select("*")
     .eq("type", VIDEOS_CONTENT_TYPE)
-    .eq("reference_id", videoId)
+    // Video questions are linked by video_id; their reference_id is left empty.
+    .eq("video_id", videoId)
     .order("id");
   if (error) throw error;
   return (data as QuizModel[])

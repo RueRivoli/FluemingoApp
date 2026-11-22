@@ -3,7 +3,7 @@
  *
  * Covers:
  * - getVideoQuiz: queries the user's language quiz_models table, filtered on
- *   the video (type 3, reference_id), in id order
+ *   the video (type 3, video_id), in id order
  * - Row mapping: numbered answers, empty answers left out, trimmed tip / null
  * - Malformed rows (no question, right answer missing) are left out
  * - Throws the Supabase error
@@ -75,7 +75,7 @@ describe("getVideoQuiz", () => {
 
       expect(from).toHaveBeenCalledWith("fr_quiz_models");
       expect(builder.eq).toHaveBeenCalledWith("type", 3);
-      expect(builder.eq).toHaveBeenCalledWith("reference_id", VIDEO_ID);
+      expect(builder.eq).toHaveBeenCalledWith("video_id", VIDEO_ID);
       expect(builder.order).toHaveBeenCalledWith("id");
     });
 

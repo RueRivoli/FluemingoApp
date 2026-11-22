@@ -375,6 +375,7 @@ export type Database = {
           question: string | null
           quiz_id: number | null
           reference_id: number | null
+          video_id: number | null
           tip: string | null
           type: number | null
         }
@@ -390,6 +391,7 @@ export type Database = {
           question?: string | null
           quiz_id?: number | null
           reference_id?: number | null
+          video_id?: number | null
           tip?: string | null
           type?: number | null
         }
@@ -405,6 +407,7 @@ export type Database = {
           question?: string | null
           quiz_id?: number | null
           reference_id?: number | null
+          video_id?: number | null
           tip?: string | null
           type?: number | null
         }
@@ -495,6 +498,7 @@ export type Database = {
           id: number
           proper_name: boolean | null
           reference_id: number | null
+          video_id: number | null
           text: string | null
           text_de: string | null
           text_es: string | null
@@ -522,6 +526,7 @@ export type Database = {
           id?: number
           proper_name?: boolean | null
           reference_id?: number | null
+          video_id?: number | null
           text?: string | null
           text_de?: string | null
           text_es?: string | null
@@ -549,6 +554,7 @@ export type Database = {
           id?: number
           proper_name?: boolean | null
           reference_id?: number | null
+          video_id?: number | null
           text?: string | null
           text_de?: string | null
           text_es?: string | null
@@ -915,6 +921,7 @@ export type Database = {
           question: string | null
           quiz_id: number | null
           reference_id: number | null
+          video_id: number | null
           tip: string | null
           type: number | null
         }
@@ -930,6 +937,7 @@ export type Database = {
           question?: string | null
           quiz_id?: number | null
           reference_id?: number | null
+          video_id?: number | null
           tip?: string | null
           type?: number | null
         }
@@ -945,6 +953,7 @@ export type Database = {
           question?: string | null
           quiz_id?: number | null
           reference_id?: number | null
+          video_id?: number | null
           tip?: string | null
           type?: number | null
         }
@@ -1035,6 +1044,7 @@ export type Database = {
           id: number
           proper_name: boolean | null
           reference_id: number | null
+          video_id: number | null
           text: string | null
           text_de: string | null
           text_en: string | null
@@ -1062,6 +1072,7 @@ export type Database = {
           id?: number
           proper_name?: boolean | null
           reference_id?: number | null
+          video_id?: number | null
           text?: string | null
           text_de?: string | null
           text_en?: string | null
@@ -1089,6 +1100,7 @@ export type Database = {
           id?: number
           proper_name?: boolean | null
           reference_id?: number | null
+          video_id?: number | null
           text?: string | null
           text_de?: string | null
           text_en?: string | null
@@ -1455,6 +1467,7 @@ export type Database = {
           question: string | null
           quiz_id: number | null
           reference_id: number | null
+          video_id: number | null
           tip: string | null
           type: number | null
         }
@@ -1470,6 +1483,7 @@ export type Database = {
           question?: string | null
           quiz_id?: number | null
           reference_id?: number | null
+          video_id?: number | null
           tip?: string | null
           type?: number | null
         }
@@ -1485,6 +1499,7 @@ export type Database = {
           question?: string | null
           quiz_id?: number | null
           reference_id?: number | null
+          video_id?: number | null
           tip?: string | null
           type?: number | null
         }
@@ -1686,6 +1701,7 @@ export type Database = {
           id: number
           proper_name: boolean | null
           reference_id: number | null
+          video_id: number | null
           text: string | null
           text_de: string | null
           text_en: string | null
@@ -1713,6 +1729,7 @@ export type Database = {
           id?: number
           proper_name?: boolean | null
           reference_id?: number | null
+          video_id?: number | null
           text?: string | null
           text_de?: string | null
           text_en?: string | null
@@ -1740,6 +1757,7 @@ export type Database = {
           id?: number
           proper_name?: boolean | null
           reference_id?: number | null
+          video_id?: number | null
           text?: string | null
           text_de?: string | null
           text_en?: string | null

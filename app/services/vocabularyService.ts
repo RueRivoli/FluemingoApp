@@ -59,18 +59,21 @@ function vocabularyToVocabularyItem(
  * user's native language, with the user's flashcard status on each word.
  * @param referenceId - Id of the content in its own table
  * @param contentType - Kind of content (NEWS_CONTENT_TYPE, VIDEOS_CONTENT_TYPE…)
+ * @param idColumn - Column holding the content's id: videos are linked by
+ *   video_id, their reference_id is left empty
  * @returns The words; an empty array when the content has none.
  */
 async function getContentVocabulary(
   referenceId: number,
   contentType: number,
+  idColumn: "reference_id" | "video_id" = "reference_id",
 ): Promise<VocabularyItem[]> {
   const vocabularyTable = await languageTable(VOCABULARY_TABLE);
   const flashcardsTable = await languageTable(FLASHCARDS_TABLE);
   const { data, error } = await useSupabase()
     .from(vocabularyTable)
     .select(`*, flashcards:${flashcardsTable} ( id, status )`)
-    .eq("reference_id", referenceId)
+    .eq(idColumn, referenceId)
     .eq("content_type", contentType)
     .order("id");
   if (error) throw error;
@@ -95,7 +98,7 @@ export function getMainArticleVocabulary(articleId: number): Promise<VocabularyI
  * @returns The words; an empty array when the video has none.
  */
 export function getVideoVocabulary(videoId: number): Promise<VocabularyItem[]> {
-  return getContentVocabulary(videoId, VIDEOS_CONTENT_TYPE);
+  return getContentVocabulary(videoId, VIDEOS_CONTENT_TYPE, "video_id");
 }
 
 /**

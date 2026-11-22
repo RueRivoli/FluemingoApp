@@ -8,7 +8,7 @@
  * - getPersonalArticleVocabulary: queries the flashcards table, keeps the words
  *   added by the user on the article, oldest first, maps rows, throws on error
  * - getArticleVocabulary: returns both lists, throws if one query fails
- * - getVideoVocabulary: same query filtered on the video (content_type 3),
+ * - getVideoVocabulary: same query filtered on the video (content_type 3, video_id),
  *   maps rows, throws on error
  * - getVideoVocabularyLists: the video's words and the user's own words on it,
  *   throws if one query fails
@@ -189,7 +189,7 @@ describe("vocabularyService", () => {
 
       const builder = builders.fr_vocabulary!;
       expect(builder.select).toHaveBeenCalledWith("*, flashcards:fr_flashcards ( id, status )");
-      expect(builder.eq).toHaveBeenCalledWith("reference_id", VIDEO_ID);
+      expect(builder.eq).toHaveBeenCalledWith("video_id", VIDEO_ID);
       expect(builder.eq).toHaveBeenCalledWith("content_type", 3);
     });
 
