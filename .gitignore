@@ -27,3 +27,6 @@ node_modules
 # OS
 .DS_Store
 Thumbs.db
+
+# Supabase CLI (migrations live in fluemingo-mobile-app/supabase)
+supabase/.temp/
