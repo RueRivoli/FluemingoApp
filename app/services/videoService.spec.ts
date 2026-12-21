@@ -79,6 +79,7 @@ function row(overrides: Partial<VideoRow> = {}): VideoRow {
     has_captions: true,
     caption_type: "manual",
     speech_rate: "Slow",
+    status: "published",
     published_at: "2026-10-12T12:00:00Z",
     ...overrides,
   } as VideoRow;
@@ -270,6 +271,7 @@ describe("videoService", () => {
           level: "B1",
           isNew: true,
           isFeatured: true,
+          isDraft: false,
           category: "SlowFrench",
           themes: [{ id: "art", label: "Art", icon: "fa-regular fa-palette" }],
           duration: 860,
@@ -278,6 +280,20 @@ describe("videoService", () => {
           publishedAt: "2026-10-12T12:00:00Z",
         },
       ]);
+    });
+
+    it.each([
+      ["draft", true],
+      ["published", false],
+      ["unavailable", false],
+    ])("maps the status %s to isDraft %s", async (status, expected) => {
+      const { builder } = mockQuery({ data: [row({ status })], error: null });
+
+      const [video] = await getVideos();
+
+      expect(video?.isDraft).toBe(expected);
+      // Without the column in the list query, no card would ever show the badge.
+      expect(builder.select).toHaveBeenCalledWith(expect.stringContaining("status"));
     });
 
     it("falls back on empty values for unknown or missing data", async () => {

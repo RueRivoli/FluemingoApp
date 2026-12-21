@@ -42,7 +42,10 @@ async function videoTable(): Promise<"fr_videos" | null> {
  * A string literal so supabase-js types the selected rows from it.
  */
 const VIDEO_CARD_COLUMNS =
-  "id, youtube_id, title, description, channel_title, channel_avatar_url, thumbnail_url, level, published_at, is_featured, category, theme_1, theme_2, duration_seconds, has_captions, caption_type, speech_rate";
+  "id, youtube_id, title, description, channel_title, channel_avatar_url, thumbnail_url, level, published_at, is_featured, category, theme_1, theme_2, duration_seconds, has_captions, caption_type, speech_rate, status";
+
+/** Status of a video not published yet: RLS only returns it to admins. */
+const DRAFT_STATUS = "draft";
 
 /** The part of a <language>_videos row that VideoInfo is built from. */
 type VideoCardRow = Pick<
@@ -64,6 +67,7 @@ type VideoCardRow = Pick<
   | "has_captions"
   | "caption_type"
   | "speech_rate"
+  | "status"
 >;
 
 /** Maps a <language>_videos row to the VideoInfo the app displays. */
@@ -80,6 +84,7 @@ function toVideoInfo(row: VideoCardRow): VideoInfo {
     level: toLevel(row.level),
     isNew: isNewVideo(row.published_at),
     isFeatured: row.is_featured,
+    isDraft: row.status === DRAFT_STATUS,
     category: toVideoCategory(row.category),
     themes: toThemeChips([row.theme_1, row.theme_2]),
     duration: row.duration_seconds,

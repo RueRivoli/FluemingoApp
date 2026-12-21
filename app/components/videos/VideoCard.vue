@@ -78,6 +78,7 @@ const progressWidth = computed(() => {
       <VideoThumbnail
         :image-url="video.thumbnailUrl"
         :duration="video.duration"
+        :is-draft="video.isDraft"
       >
         <FavoriteToggleButton
           v-model="isFavorite"

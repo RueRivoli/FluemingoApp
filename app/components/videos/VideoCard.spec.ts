@@ -11,6 +11,7 @@
  * - Watch progress bar: width, clamped, hidden at 0 or null
  * - v-model:favorite and locked content
  * - Selection: "select" on thumbnail click / Enter / Space, not from the heart
+ * - DRAFT badge only on drafts
  */
 import { mount } from "@vue/test-utils";
 import { videoInfo } from "~~/tests/fixtures/video";
@@ -54,6 +55,11 @@ describe("VideoCard", () => {
   });
 
   describe("optional parts", () => {
+    it("shows the DRAFT badge only on a draft", () => {
+      expect(factory({ isDraft: true }).find(sel("draft-badge")).exists()).toBe(true);
+      expect(factory().find(sel("draft-badge")).exists()).toBe(false);
+    });
+
     it("shows the channel", () => {
       const wrapper = factory({ channel: "Slow French Café" });
 

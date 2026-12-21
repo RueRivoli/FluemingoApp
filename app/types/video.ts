@@ -25,6 +25,8 @@ export interface VideoInfo {
   isNew: boolean;
   /** Picked by the team for "Featured this week" */
   isFeatured: boolean;
+  /** Not published yet, only visible to admins (RLS): shows the DRAFT badge */
+  isDraft: boolean;
   /** Category from the category column; null when unknown */
   category: VideoCategory | null;
   /** Theme chips from theme_1 and theme_2; empty when the video has none */

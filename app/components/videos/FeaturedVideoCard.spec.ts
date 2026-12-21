@@ -7,6 +7,7 @@
  *   channel, description, level, theme chips, meta chips (length, subtitles, speech rate)
  * - "select" from the thumbnail and from "Watch now", not from the heart
  * - Locked content: "lockedClick" re-emitted
+ * - DRAFT badge only on drafts
  */
 import { mount } from "@vue/test-utils";
 import { videoInfo } from "~~/tests/fixtures/video";
@@ -51,6 +52,11 @@ describe("FeaturedVideoCard", () => {
   });
 
   describe("optional parts", () => {
+    it("shows the DRAFT badge only on a draft", () => {
+      expect(factory({ isDraft: true }).find(sel("draft-badge")).exists()).toBe(true);
+      expect(factory().find(sel("draft-badge")).exists()).toBe(false);
+    });
+
     it("shows the theme chips, even without a level", () => {
       // Real row: theme_1 "food", theme_2 "" (empty, skipped).
       const wrapper = factory({ level: null, themes: toThemeChips(["food", ""]) });

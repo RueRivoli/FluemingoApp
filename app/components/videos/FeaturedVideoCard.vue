@@ -70,6 +70,7 @@ const metaItems = computed(() =>
       <VideoThumbnail
         :image-url="video.thumbnailUrl"
         :duration="video.duration"
+        :is-draft="video.isDraft"
         size="lg"
         class="featured-video-card__thumbnail"
       >

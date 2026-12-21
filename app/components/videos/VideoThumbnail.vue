@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * VideoThumbnail — 16:9 video thumbnail with a centred play badge and the
- * length bottom-right. A primary gradient stands in for a missing image.
+ * length bottom-right, and a DRAFT badge top-left for drafts. A primary gradient stands in for a missing image.
  * Overlays (favorite, level, NEW…) go in the default slot, positioned by the parent.
  *
  * @example
@@ -10,6 +10,7 @@
  * </VideoThumbnail>
  */
 import { computed } from "vue";
+import DraftBadge from "~/components/DraftBadge.vue";
 import { formatVideoDuration } from "~/utils/videos";
 
 interface Props {
@@ -19,12 +20,15 @@ interface Props {
   duration?: number | null;
   /** "lg" for the featured video, "sm" for the cards */
   size?: "sm" | "lg";
+  /** Shows the DRAFT badge */
+  isDraft?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   imageUrl: null,
   duration: null,
   size: "sm",
+  isDraft: false,
 });
 
 const durationLabel = computed(() => formatVideoDuration(props.duration));
@@ -53,6 +57,7 @@ const durationLabel = computed(() => formatVideoDuration(props.duration));
     >
       {{ durationLabel }}
     </span>
+    <DraftBadge v-if="isDraft" class="video-thumbnail__draft" />
     <slot />
   </div>
 </template>
@@ -106,6 +111,12 @@ const durationLabel = computed(() => formatVideoDuration(props.duration));
   height: 64px;
   padding-left: 4px;
   font-size: 22px;
+}
+
+.video-thumbnail__draft {
+  position: absolute;
+  top: 8px;
+  left: 8px;
 }
 
 .video-thumbnail__duration {

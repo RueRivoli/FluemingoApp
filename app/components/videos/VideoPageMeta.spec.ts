@@ -4,6 +4,7 @@
  * Covers:
  * - Full row in order: level, category, themes, divider, channel
  * - No length, subtitles or speech rate chips
+ * - DRAFT badge first, only on drafts, even without other facts
  * - Unknown facts are left out
  * - Divider only between the channel and chips
  * - Nothing rendered when the video has no channel and no chips
@@ -78,6 +79,22 @@ describe("VideoPageMeta", () => {
 
     it("separates the channel from the chips with a divider", () => {
       expect(factory(FULL_VIDEO).find(sel("video-page-meta-divider")).exists()).toBe(true);
+    });
+  });
+
+  describe("draft", () => {
+    it("shows the DRAFT badge first", () => {
+      const row = factory({ ...FULL_VIDEO, isDraft: true }).get(sel("video-page-meta"));
+
+      expect(row.element.firstElementChild?.getAttribute("data-testid")).toBe("draft-badge");
+    });
+
+    it("shows the DRAFT badge even without any other fact", () => {
+      expect(factory({ category: null, isDraft: true }).find(sel("draft-badge")).exists()).toBe(true);
+    });
+
+    it("shows no badge on a published video", () => {
+      expect(factory(FULL_VIDEO).find(sel("draft-badge")).exists()).toBe(false);
     });
   });
 

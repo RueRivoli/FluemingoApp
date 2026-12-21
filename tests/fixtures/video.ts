@@ -13,6 +13,7 @@ export function videoInfo(overrides: Partial<VideoInfo> = {}): VideoInfo {
     level: null,
     isNew: false,
     isFeatured: false,
+    isDraft: false,
     category: "SlowFrench",
     themes: [],
     duration: null,

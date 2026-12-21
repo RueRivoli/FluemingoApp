@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * VideoPageMeta — row of facts under the title of the video page (Figma
- * "Video page" › meta): the level, category and theme chips, a divider, then the
+ * "Video page" › meta): the DRAFT badge for drafts, the level, category and theme chips, a divider, then the
  * YouTube channel (avatar and name). Unknown facts are left out; the divider
  * only shows when there are both chips and a channel.
  *
@@ -10,6 +10,7 @@
  */
 import { computed } from "vue";
 import ContentCategoryChip from "~/components/content/ContentCategoryChip.vue";
+import DraftBadge from "~/components/DraftBadge.vue";
 import LevelChip from "~/components/LevelChip.vue";
 import ThemeChip from "~/components/ThemeChip.vue";
 import VideoChannel from "~/components/videos/VideoChannel.vue";
@@ -27,7 +28,11 @@ const category = computed(() =>
   props.video.category ? VIDEO_CATEGORIES[props.video.category] : null,
 );
 const hasChips = computed(
-  () => Boolean(props.video.level) || Boolean(category.value) || props.video.themes.length > 0,
+  () =>
+    props.video.isDraft ||
+    Boolean(props.video.level) ||
+    Boolean(category.value) ||
+    props.video.themes.length > 0,
 );
 </script>
 
@@ -37,6 +42,7 @@ const hasChips = computed(
     class="video-page-meta"
     data-testid="video-page-meta"
   >
+    <DraftBadge v-if="video.isDraft" />
     <!-- Same 30px height as the category chip next to it: 18px text, 5px
          padding plus the 1px border the category chip does not have. -->
     <LevelChip

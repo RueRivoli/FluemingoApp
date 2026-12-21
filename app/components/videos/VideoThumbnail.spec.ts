@@ -4,6 +4,7 @@
  * Covers:
  * - Image shown only when a URL is given (gradient placeholder otherwise)
  * - Length badge formatted, hidden when unknown
+ * - DRAFT badge only for drafts
  * - Size class
  * - Default slot for overlays
  */
@@ -48,6 +49,15 @@ describe("VideoThumbnail", () => {
 
     it("hides the length when unknown", () => {
       expect(factory().find(sel("video-thumbnail-duration")).exists()).toBe(false);
+    });
+  });
+
+  describe("draft", () => {
+    it.each([
+      [true, true],
+      [false, false],
+    ])("when isDraft is %s, badge shown: %s", (isDraft, expected) => {
+      expect(factory({ isDraft }).find(sel("draft-badge")).exists()).toBe(expected);
     });
   });
 
