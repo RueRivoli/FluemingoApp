@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import NavBar from "../../components/NavBar.vue";
 import Footer from "../../components/Footer.vue";
+import {
+  buildBlogSchema,
+  getYoutubeThumbnail,
+  serializeJsonLd,
+} from "../../utils/blogSchema";
 
 const route = useRoute();
 
@@ -30,10 +35,14 @@ function formatDate(date: string) {
 }
 
 const site = useSiteConfig();
-// og:image must be absolute; fall back to the site-wide image when the post has none.
+// og:image must be absolute. Without its own image, a post uses the thumbnail of its
+// first video, then the site-wide image.
+const firstVideo = post.value.videos?.[0];
 const postImage = post.value.image
   ? new URL(post.value.image, site.url).href
-  : undefined;
+  : firstVideo
+    ? getYoutubeThumbnail(firstVideo.id)
+    : undefined;
 
 useSeoMeta({
   title: `${post.value.title} — Fluemingo Blog`,
@@ -44,6 +53,28 @@ useSeoMeta({
   ogImage: postImage,
   twitterImage: postImage,
   articlePublishedTime: post.value.date,
+  articleModifiedTime: post.value.updated,
+});
+
+useHead({
+  script: [
+    {
+      type: "application/ld+json",
+      innerHTML: serializeJsonLd(
+        buildBlogSchema({
+          title: post.value.title,
+          description: post.value.description,
+          date: post.value.date,
+          updated: post.value.updated,
+          url: new URL(`${route.path.replace(/\/$/, "")}/`, site.url).href,
+          image: postImage ?? new URL("/og-image.png", site.url).href,
+          siteName: site.name ?? "Fluemingo",
+          siteUrl: site.url,
+          videos: post.value.videos,
+        }),
+      ),
+    },
+  ],
 });
 </script>
 

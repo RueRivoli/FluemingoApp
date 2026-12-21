@@ -5,6 +5,10 @@ description:
   you actually hear in French dating, with what they mean and when to use them.
 date: "2026-09-09"
 language: fr
+videos:
+  - id: "mzvUofkiErc"
+    title: "How to Flirt in French | 30 Phrases from Movie Clips"
+    uploadDate: "2026-09-06"
 ---
 
 French has a reputation as the language of love, but textbooks rarely teach you
