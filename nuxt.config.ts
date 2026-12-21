@@ -29,7 +29,8 @@ export default defineNuxtConfig({
       meta: [
         {
           name: "description",
-          content: "Learn & Progress Faster with Fluemingo App",
+          content:
+            "Learn French or English with movie clips, music, videos, news articles and audiobooks. Save every new word as a flashcard. On iOS and Android.",
         },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
         // Defaults for link previews; pages override title/description via useSeoMeta.
@@ -104,6 +105,39 @@ export default defineNuxtConfig({
 
   sitemap: {
     exclude: ["/auth/**", "/app/**"],
+  },
+
+  // GEO: explicitly welcome AI crawlers so the site can be cited by LLM chatbots.
+  // A bot matching a named group ignores the "*" group, so the groups only allow:
+  // never add a Disallow here without also excluding the private routes.
+  // Strategy: ../growth/seo-plan.md (GEO section).
+  robots: {
+    groups: [
+      {
+        comment: ["AI search and user-triggered fetches (citations in answers)"],
+        userAgent: [
+          "OAI-SearchBot",
+          "ChatGPT-User",
+          "Claude-SearchBot",
+          "Claude-User",
+          "PerplexityBot",
+          "Perplexity-User",
+          "MistralAI-User",
+        ],
+        allow: ["/"],
+      },
+      {
+        comment: ["AI training crawlers (brand knowledge inside the models)"],
+        userAgent: [
+          "GPTBot",
+          "ClaudeBot",
+          "Google-Extended",
+          "Applebot-Extended",
+          "CCBot",
+        ],
+        allow: ["/"],
+      },
+    ],
   },
 
   primevue: {

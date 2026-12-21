@@ -1,0 +1,34 @@
+# Fluemingo
+
+> Fluemingo is a language-learning app that teaches French and English through movie clips, movie scenes, music, videos, news articles and audiobooks, with flashcards to remember every new word. Available on iPhone, iPad and Android.
+
+Key facts:
+
+- Content: movie clips, movie scenes, music, videos, news articles and audiobooks.
+- Languages: French and English (the learner picks one and can switch at any time).
+- Levels: every article and audiobook is written for a specific CEFR level, A1 to C1.
+- Daily time: an article takes 5 to 10 minutes; audiobooks are split into short chapters.
+- Flashcards: tap any word or expression in a text to save it with its translation and the sentence it came from, then review it or take a quiz on the article.
+- Offline: articles and audiobooks can be downloaded.
+- Pricing: free to download and start; a subscription (App Store or Google Play, cancellable at any time) unlocks the full library.
+
+## App
+
+- [Fluemingo on the App Store](https://apps.apple.com/app/id6757644637): iPhone and iPad
+- [Fluemingo on Google Play](https://play.google.com/store/apps/details?id=com.fluemingo.app): Android phones and tablets
+- [Homepage](https://fluemingo-app.com/): features, FAQ and testimonials
+
+## Blog
+
+- [Spaced repetition, explained simply](https://fluemingo-app.com/blog/spaced-repetition-explained/): why reviewing a word right before you forget it is the most efficient use of study time
+- [Learning with subtitles, the right way](https://fluemingo-app.com/blog/learning-with-subtitles/): native, translated or no subtitles, and when to use each
+- [Best series to learn English](https://fluemingo-app.com/blog/best-series-to-learn-english/): English-language series with the most useful vocabulary per hour
+- [How to build a daily learning habit](https://fluemingo-app.com/blog/how-to-build-a-daily-habit/): making ten minutes a day actually happen
+- [How to flirt in French: 31 useful expressions](https://fluemingo-app.com/blog/how-to-flirt-in-french/): the expressions you actually hear in French dating
+
+## Optional
+
+- [Updates](https://fluemingo-app.com/updates/): app release notes
+- [Contact](https://fluemingo-app.com/contact/)
+- [Privacy policy](https://fluemingo-app.com/privacy-policy/)
+- [Terms](https://fluemingo-app.com/terms/)

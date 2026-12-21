@@ -12,10 +12,10 @@ const supportUrl = '' // ex: 'mailto:support@example.com'
 useSeoMeta({
   title: "Fluemingo — Learn languages with your favorite content",
   description:
-    "Learn English or French with daily news articles, audiobooks and flashcards. Build a strong and lasting vocabulary with Fluemingo, on iOS and Android.",
+    "Learn French or English with movie clips, music, videos, news articles and audiobooks. Save every new word as a flashcard. On iOS and Android.",
   ogTitle: "Fluemingo — Learn languages with your favorite content",
   ogDescription:
-    "Learn English or French with daily news articles, audiobooks and flashcards. Build a strong and lasting vocabulary with Fluemingo, on iOS and Android.",
+    "Learn French or English with movie clips, music, videos, news articles and audiobooks. Save every new word as a flashcard. On iOS and Android.",
 });
 </script>
 
