@@ -21,7 +21,7 @@ export interface VideoInfo {
   /** Thumbnail URL; a gradient placeholder is shown when missing */
   thumbnailUrl: string | null;
   level: Level | null;
-  /** Published in the last NEW_VIDEO_DAYS days: shows the NEW badge */
+  /** Published less than NEW_VIDEO_DAYS days ago: shows the NEW badge */
   isNew: boolean;
   /** Picked by the team for "Featured this week" */
   isFeatured: boolean;

@@ -80,7 +80,7 @@ function row(overrides: Partial<VideoRow> = {}): VideoRow {
     caption_type: "manual",
     speech_rate: "Slow",
     status: "published",
-    published_at: "2026-10-12T12:00:00Z",
+    published_at: "2026-10-17T12:00:00Z",
     ...overrides,
   } as VideoRow;
 }
@@ -277,7 +277,7 @@ describe("videoService", () => {
           duration: 860,
           subtitles: "native",
           speechRate: "slow",
-          publishedAt: "2026-10-12T12:00:00Z",
+          publishedAt: "2026-10-17T12:00:00Z",
         },
       ]);
     });

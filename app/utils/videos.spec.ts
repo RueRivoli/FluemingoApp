@@ -99,12 +99,12 @@ describe("isNewVideo", () => {
   const NOW = new Date("2026-10-19T12:00:00Z");
   const daysAgo = (days: number) => new Date(NOW.getTime() - days * 86_400_000).toISOString();
 
-  it("is new within NEW_VIDEO_DAYS days", () => {
-    expect(isNewVideo(daysAgo(NEW_VIDEO_DAYS), NOW)).toBe(true);
+  it("is new for less than NEW_VIDEO_DAYS days", () => {
+    expect(isNewVideo(daysAgo(NEW_VIDEO_DAYS - 0.01), NOW)).toBe(true);
   });
 
-  it("is not new after NEW_VIDEO_DAYS days", () => {
-    expect(isNewVideo(daysAgo(NEW_VIDEO_DAYS + 1), NOW)).toBe(false);
+  it("is not new from NEW_VIDEO_DAYS days on", () => {
+    expect(isNewVideo(daysAgo(NEW_VIDEO_DAYS), NOW)).toBe(false);
   });
 
   it.each([null, "not a date", daysAgo(-1)])("is not new for %p", (publishedAt) => {

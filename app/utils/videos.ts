@@ -301,12 +301,12 @@ export function buildVideoPageContent(
   return { featured, sections: groupVideosByCategory(others), channels: [] };
 }
 
-/** A video stays NEW this many days after its publication. */
-export const NEW_VIDEO_DAYS = 14;
+/** A video is NEW for less than this many days after its publication (same as the app). */
+export const NEW_VIDEO_DAYS = 4;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /**
- * Whether a video was published in the last NEW_VIDEO_DAYS days.
+ * Whether a video was published less than NEW_VIDEO_DAYS days ago.
  * @param publishedAt - ISO date of publication; never new when null or invalid
  * @param now - Reference date, injectable for tests
  */
@@ -318,5 +318,5 @@ export function isNewVideo(
   const published = Date.parse(publishedAt);
   if (Number.isNaN(published)) return false;
   const age = now.getTime() - published;
-  return age >= 0 && age <= NEW_VIDEO_DAYS * MS_PER_DAY;
+  return age >= 0 && age < NEW_VIDEO_DAYS * MS_PER_DAY;
 }
