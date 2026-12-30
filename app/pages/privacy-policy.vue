@@ -16,7 +16,7 @@ useSeoMeta({
     <NavBar theme="light" />
     <div class="privacy-policy-container">
     <h1>Privacy Policy</h1>
-    <p class="privacy-policy-updated">Last updated: 8 September 2026</p>
+    <p class="privacy-policy-updated">Last updated: 30 December 2026</p>
     <div class="privacy-policy-content">
         <div class="privacy-policy-content-item">
             <h3>1. Introduction</h3>
@@ -109,6 +109,7 @@ useSeoMeta({
                 <p>The App integrates the following third-party services:</p>
                 <ul>
                     <li><strong>AppsFlyer</strong> (marketing attribution and analytics) — receives device identifiers, installation and app-opening events, and technical device data, in order to attribute installations to the campaign they originate from and to measure the performance of the App. <a href="https://www.appsflyer.com/legal/services-privacy-policy/" target="_blank" rel="noopener">Privacy policy</a></li>
+                    <li><strong>PostHog</strong> (product analytics, hosted in the European Union) — receives your user identifier, a device identifier, technical device data, your interactions with the App (screens and content opened, lessons completed, words saved, without the words themselves) and your subscription events, in order to understand how the App is used and to improve it. <a href="https://posthog.com/privacy" target="_blank" rel="noopener">Privacy policy</a></li>
                     <li><strong>RevenueCat</strong> (subscription management) — receives your user identifier, a device identifier and your purchase and subscription data, in order to manage your access to paid features. <a href="https://www.revenuecat.com/privacy/" target="_blank" rel="noopener">Privacy policy</a></li>
                     <li><strong>OneSignal</strong> (push notifications) — receives your notification token, a device identifier and basic device data, in order to deliver the notifications you have accepted. <a href="https://onesignal.com/privacy_policy" target="_blank" rel="noopener">Privacy policy</a></li>
                 </ul>
@@ -134,6 +135,9 @@ useSeoMeta({
                 </ul>
                 <p>
                     To exercise these rights, contact us at: contact@fluemingo-app.com. We will respond within 30 days.
+                </p>
+                <p>
+                    From version 2.2.0 of the App, you can object to analytics and marketing attribution at any time by turning off "Share my usage statistics" in the App settings: the App then stops sending usage data to PostHog and AppsFlyer. Subscription events may still be forwarded to PostHog by RevenueCat; to object to this as well, contact us at the address above.
                 </p>
                 <p>
                     You may also limit the collection of technical data at any time from your device settings: on iOS, by refusing app tracking or by enabling "Limit Ad Tracking"; on Android, by deleting or opting out of the advertising identifier. Push notifications can be disabled in the same settings.
