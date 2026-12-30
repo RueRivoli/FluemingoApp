@@ -8,3 +8,4 @@ export const navigateTo = jest.fn();
 export const useRuntimeConfig = jest.fn(() => ({ public: {} }));
 export const useFetch = jest.fn();
 export const useAsyncData = jest.fn();
+export const onBeforeRouteLeave = jest.fn();

@@ -29,7 +29,7 @@ const emit = defineEmits<{
 }>();
 
 const frame = ref<HTMLIFrameElement | null>(null);
-const { currentTime, seekTo, pause } = useYoutubePlayer(frame);
+const { currentTime, seekTo, moveTo, pause, setPlaybackRate } = useYoutubePlayer(frame);
 
 // rel=0: suggestions at the end come from the same channel, not all of YouTube.
 // enablejsapi=1 + origin: let the page follow and move the playback.
@@ -46,7 +46,7 @@ watch(currentTime, (seconds) => emit("timeUpdate", seconds));
 
 // The parent drives the playback from outside (a subtitle line or word is
 // clicked): methods are the natural API for one-off commands.
-defineExpose({ seekTo, pause });
+defineExpose({ seekTo, moveTo, pause, setPlaybackRate });
 </script>
 
 <template>

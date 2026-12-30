@@ -229,6 +229,14 @@ describe("useUserStore", () => {
       expect(store.avatarUrl).toBeUndefined();
     });
 
+    it("knows an admin from the role of the profile", async () => {
+      const store = await initStore();
+      expect(store.isAdmin).toBe(false);
+
+      store.profile = { ...store.profile, role: "admin" } as typeof store.profile;
+      expect(store.isAdmin).toBe(true);
+    });
+
     it("defaults the profile-only fields without a profile", async () => {
       const store = await initStore({ profile: null });
 

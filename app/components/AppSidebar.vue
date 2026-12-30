@@ -10,7 +10,7 @@
 import { computed, ref } from "vue";
 import { navigateTo, useRoute } from "#imports";
 import { useUserStore } from "~/stores/user";
-import { AUTH_PATH } from "~/utils/constants";
+import { ADMIN_PATH, AUTH_PATH } from "~/utils/constants";
 
 /** Icon rail mode: only icons, labels moved to tooltips and aria-labels */
 const isCollapsed = defineModel<boolean>("collapsed", { default: false });
@@ -39,9 +39,8 @@ function toggleCollapsed() {
   isCollapsed.value = !isCollapsed.value;
 }
 
-// Static menu: Home on its own, then "Browse", a fixed group header (not a
-// collapsible panel).
-const items = [
+// Home on its own, then "Browse", a fixed group header (not a collapsible panel).
+const USER_ITEMS = [
   {
     label: "Home",
     icon: "fa-regular fa-user",
@@ -73,9 +72,21 @@ const items = [
     ],
   },
 ];
+const ADMIN_ITEMS = [
+  {
+    label: "ADMIN",
+    items: [{ label: "Content", icon: "fa-regular fa-table-list", route: ADMIN_PATH }],
+  },
+];
+const items = computed(() =>
+  userStore.isAdmin ? [...USER_ITEMS, ...ADMIN_ITEMS] : USER_ITEMS,
+);
 
 function isActive(path?: string) {
-  return !!path && route.path.replace(/\/$/, "") === path;
+  if (!path) return false;
+  const current = route.path.replace(/\/$/, "");
+  // The back-office has a single entry: its sub-pages (/admin/videos/68) belong to it.
+  return current === path || (path === ADMIN_PATH && current.startsWith(`${ADMIN_PATH}/`));
 }
 </script>
 

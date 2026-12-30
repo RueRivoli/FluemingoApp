@@ -7,6 +7,7 @@
  * - Toggle button: updates v-model:collapsed, label and aria-expanded follow the state
  * - Collapsed: avatar only, labels moved to aria-label/title, icon-only log out
  * - Active link marked from the current route
+ * - Admin group: only for admins, active on the sub-pages of the back-office
  * - Log out: signs out then goes to the auth page, even when sign-out fails
  */
 import { defineComponent, h } from "vue";
@@ -17,6 +18,7 @@ import AppSidebar from "./AppSidebar.vue";
 
 const store = {
   isProfileLoading: false,
+  isAdmin: false,
   fullName: "Marie Curie",
   avatarUrl: "avatar.png",
   signOut: jest.fn(),
@@ -76,6 +78,7 @@ describe("AppSidebar", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     store.isProfileLoading = false;
+    store.isAdmin = false;
     jest.mocked(useRoute).mockReturnValue({ path: "/app/browse/videos/", params: {}, query: {} });
   });
 
@@ -112,6 +115,25 @@ describe("AppSidebar", () => {
       );
 
       expect(active.map((link) => link.attributes("href"))).toEqual(["/app/browse/videos"]);
+    });
+  });
+
+  describe("admin group", () => {
+    const hrefs = () =>
+      factory().findAll(sel("app-sidebar-link")).map((link) => link.attributes("href"));
+
+    it("is hidden from the other users", () => {
+      expect(hrefs()).not.toContain("/admin");
+    });
+
+    it("links admins to the back-office, active on its sub-pages", () => {
+      store.isAdmin = true;
+      jest.mocked(useRoute).mockReturnValue({ path: "/admin/videos/68", params: {}, query: {} });
+
+      const link = factory().get('[href="/admin"]');
+
+      expect(link.text()).toBe("Content");
+      expect(link.classes()).toContain("active");
     });
   });
 

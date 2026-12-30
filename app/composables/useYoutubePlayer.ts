@@ -4,6 +4,11 @@ import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 export const YOUTUBE_IFRAME_API_SRC = "https://www.youtube.com/iframe_api";
 /** How often the current time is read while the page is open. */
 export const TIME_POLL_INTERVAL_MS = 250;
+/** After this delay, moveTo stops waiting for a video the browser refuses to start. */
+export const PRIME_TIMEOUT_MS = 5000;
+
+/** States of a YT.Player (YT.PlayerState), for the ones used here. */
+const PLAYER_STATE = { unstarted: -1, playing: 1, cued: 5 } as const;
 
 /** The part of a YT.Player this app uses. */
 export interface YoutubePlayer {
@@ -11,6 +16,11 @@ export interface YoutubePlayer {
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   playVideo: () => void;
   pauseVideo: () => void;
+  setPlaybackRate: (rate: number) => void;
+  getPlayerState: () => number;
+  mute: () => void;
+  unMute: () => void;
+  isMuted: () => boolean;
   destroy: () => void;
 }
 
@@ -18,7 +28,12 @@ export interface YoutubePlayer {
 export interface YoutubeIframeApi {
   Player: new (
     frame: HTMLIFrameElement,
-    options: { events: { onReady: () => void } },
+    options: {
+      events: {
+        onReady: () => void;
+        onStateChange?: (event: { data: number }) => void;
+      };
+    },
   ) => YoutubePlayer;
 }
 
@@ -72,8 +87,12 @@ export interface UseYoutubePlayerReturn {
   loadError: Ref<Error | null>;
   /** Jumps to a time and plays from there; ignored until the player is ready */
   seekTo: (seconds: number) => void;
+  /** Jumps to a time and stays paused there; done once the player is ready */
+  moveTo: (seconds: number) => void;
   /** Pauses the video; ignored until the player is ready */
   pause: () => void;
+  /** Sets the speed (1 = normal); ignored until the player is ready */
+  setPlaybackRate: (rate: number) => void;
 }
 
 /**
@@ -91,15 +110,36 @@ export function useYoutubePlayer(
   let player: YoutubePlayer | null = null;
   let pollTimer: ReturnType<typeof setInterval> | null = null;
   let isUnmounted = false;
+  // Asked to moveTo before the player was ready.
+  let pendingTime: number | null = null;
+  // A video that never played cannot be moved while paused: it is started
+  // muted, then paused as soon as it plays. Set during that short time.
+  let priming: { timer: ReturnType<typeof setTimeout>; wasMuted: boolean } | null = null;
 
   function readTime() {
-    if (player) currentTime.value = player.getCurrentTime();
+    // While priming, the player still reports its old position.
+    if (player && !priming) currentTime.value = player.getCurrentTime();
+  }
+
+  function endPriming() {
+    if (!priming) return;
+    clearTimeout(priming.timer);
+    if (!priming.wasMuted) player?.unMute();
+    priming = null;
+  }
+
+  function handleStateChange({ data }: { data: number }) {
+    if (!priming || data !== PLAYER_STATE.playing) return;
+    player?.pauseVideo();
+    endPriming();
   }
 
   function handleReady() {
     isReady.value = true;
     readTime();
     pollTimer = setInterval(readTime, TIME_POLL_INTERVAL_MS);
+    if (pendingTime !== null) moveTo(pendingTime);
+    pendingTime = null;
   }
 
   async function attach() {
@@ -108,22 +148,54 @@ export function useYoutubePlayer(
       const api = await loadYoutubeIframeApi();
       // The page may have been left while the script was loading.
       if (isUnmounted || !frame.value) return;
-      player = new api.Player(frame.value, { events: { onReady: handleReady } });
+      player = new api.Player(frame.value, {
+        events: { onReady: handleReady, onStateChange: handleStateChange },
+      });
     } catch (error) {
       loadError.value = error instanceof Error ? error : new Error(String(error));
     }
   }
 
   function seekTo(seconds: number) {
+    pendingTime = null;
     if (!player || !isReady.value) return;
+    endPriming();
     player.seekTo(seconds, true);
     player.playVideo();
     // Highlight the new line at once, without waiting for the next poll.
     currentTime.value = seconds;
   }
 
+  function prime(video: YoutubePlayer) {
+    if (priming) clearTimeout(priming.timer);
+    const wasMuted = priming?.wasMuted ?? video.isMuted();
+    priming = { timer: setTimeout(endPriming, PRIME_TIMEOUT_MS), wasMuted };
+    video.mute();
+  }
+
+  function moveTo(seconds: number) {
+    currentTime.value = seconds;
+    if (!player || !isReady.value) {
+      pendingTime = seconds;
+      return;
+    }
+    const state = player.getPlayerState();
+    if (priming || state === PLAYER_STATE.unstarted || state === PLAYER_STATE.cued) {
+      prime(player);
+      player.seekTo(seconds, true);
+      player.playVideo();
+      return;
+    }
+    player.seekTo(seconds, true);
+    player.pauseVideo();
+  }
+
   function pause() {
     if (player && isReady.value) player.pauseVideo();
+  }
+
+  function setPlaybackRate(rate: number) {
+    if (player && isReady.value) player.setPlaybackRate(rate);
   }
 
   onMounted(attach);
@@ -131,9 +203,10 @@ export function useYoutubePlayer(
   onBeforeUnmount(() => {
     isUnmounted = true;
     if (pollTimer) clearInterval(pollTimer);
+    if (priming) clearTimeout(priming.timer);
     player?.destroy();
     player = null;
   });
 
-  return { currentTime, isReady, loadError, seekTo, pause };
+  return { currentTime, isReady, loadError, seekTo, moveTo, pause, setPlaybackRate };
 }

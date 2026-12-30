@@ -101,10 +101,11 @@ export default defineNuxtConfig({
   routeRules: {
     "/auth": { ssr: false, robots: false },
     "/app/**": { ssr: false, robots: false },
+    "/admin/**": { ssr: false, robots: false },
   },
 
   sitemap: {
-    exclude: ["/auth/**", "/app/**"],
+    exclude: ["/auth/**", "/app/**", "/admin/**"],
   },
 
   // GEO: explicitly welcome AI crawlers so the site can be cited by LLM chatbots.
@@ -145,10 +146,10 @@ export default defineNuxtConfig({
   },
 
   // Pages only reached by redirect are not found by the crawler: list them explicitly.
-  // /app/ is the SPA shell every /app/* URL is rewritten to (public/_redirects).
+  // /app/ and /admin/ are the SPA shells their sub-pages are rewritten to (public/_redirects).
   nitro: {
     prerender: {
-      routes: ["/auth", "/app"],
+      routes: ["/auth", "/app", "/admin"],
     },
   },
 
